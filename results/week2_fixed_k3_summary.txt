@@ -1,0 +1,29 @@
+WEEK 2 - SCHEMA RETRIEVAL
+Experiment: Fixed K=3 + BFS
+
+Dataset: Chinook
+Total questions: 20
+
+Embedding model: nomic-embed-text
+Similarity: Cosine similarity
+Retrieval strategy: Fixed Top-3
+Graph expansion: BFS
+Maximum BFS depth: 5
+
+RESULTS
+
+Before BFS:
+Correct retrieval: 17/20
+Strict recall: 85%
+Average tables: 3.00
+
+After BFS:
+Correct retrieval: 18/20
+Strict recall: 90%
+Average tables: 3.50
+
+Observation:
+BFS improved strict recall by 5 percentage points
+by connecting semantically retrieved tables.
+
+Description version: Improved descriptions (V2)

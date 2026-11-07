@@ -1,0 +1,60 @@
+{
+    "Album": {
+        "Artists": {
+            "from_column": "ArtistId",
+            "to_column": "ArtistId"
+        }
+    },
+    "Customer": {
+        "Employee": {
+            "from_column": "SupportRepId",
+            "to_column": "EmployeeId"
+        }
+    },
+    "Employee": {
+        "Employee": {
+            "from_column": "ReportsTo",
+            "to_column": "EmployeeId"
+        }
+    },
+    "Invoice": {
+        "Customer": {
+            "from_column": "CustomerId",
+            "to_column": "CustomerId"
+        }
+    },
+    "InvoiceLine": {
+        "Track": {
+            "from_column": "TrackId",
+            "to_column": "TrackId"
+        },
+        "Invoice": {
+            "from_column": "InvoiceId",
+            "to_column": "InvoiceId"
+        }
+    },
+    "PlaylistTrack": {
+        "Track": {
+            "from_column": "TrackId",
+            "to_column": "TrackId"
+        },
+        "Playlist": {
+            "from_column": "PlaylistId",
+            "to_column": "PlaylistId"
+        }
+    },
+    "Track": {
+        "MediaType": {
+            "from_column": "MediaTypeId",
+            "to_column": "MediaTypeId"
+        },
+        "Genre": {
+            "from_column": "GenreId",
+            "to_column": "GenreId"
+        },
+        "Album": {
+            "from_column": "AlbumId",
+            "to_column": "AlbumId"
+        }
+    }
+}

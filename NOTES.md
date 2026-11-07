@@ -99,3 +99,61 @@ The model and generation configuration were kept unchanged.
 Question set v2: Removed an unrequested ORDER BY from Q16 and specified the month format in Q18.
 
 This revised evaluation is the official Week 1 baseline. The original v1 results are retained for historical comparison.
+
+
+
+## Week 2 – Schema Retrieval and Relationship Expansion
+
+### Work Completed
+
+**1. Semantic Table Retrieval**
+- Integrated Ollama embeddings using the `nomic-embed-text` model.
+- Converted the Chinook database table descriptions into embedding vectors.
+- Converted natural-language questions into embedding vectors.
+- Used cosine similarity (dot product of normalized vectors) to rank tables by relevance.
+- Implemented `retrieve_tables()` to dynamically retrieve the top K relevant tables.
+
+**2. Relationship Graph Construction**
+- Used the foreign-key relationships extracted from the Chinook SQLite database.
+- Constructed a bidirectional graph containing tables and their corresponding relationship columns.
+- Stored the relationship information in `data/relations.json`.
+
+**3. BFS-Based Relationship Expansion**
+- Implemented Breadth-First Search (BFS) to identify paths between retrieved tables.
+- Implemented `expand_tables()` to include intermediate tables required to connect initially retrieved tables.
+- Integrated semantic retrieval with graph-based expansion.
+
+### Experiment / Test
+
+Test question:
+
+"Which artists generated the highest sales revenue?"
+
+Initial semantic retrieval (K=3):
+- Artists
+- Album
+- Customer
+
+After relationship expansion:
+- Artists
+- Album
+- Track
+- InvoiceLine
+- Invoice
+- Customer
+
+The experiment demonstrated that semantic retrieval and relationship-based expansion can work together to identify connected database tables.
+
+### Current Limitations
+
+- Relationship expansion may introduce unnecessary tables because the current implementation connects every pair of initially retrieved tables.
+- The current implementation identifies table paths but does not yet generate SQL JOIN conditions.
+- Retrieval and expansion have been tested independently as a combined pipeline, but have not yet been evaluated across the complete 20-question dataset.
+
+### Next Steps
+
+1. Improve relationship expansion to reduce unnecessary tables.
+2. Preserve relationship metadata when identifying paths.
+3. Generate JOIN conditions from foreign-key relationships.
+4. Integrate the expanded schema into the LLM prompt.
+5. Evaluate the complete Schema RAG pipeline against the Week 1 baseline.

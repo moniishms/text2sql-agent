@@ -1,0 +1,48 @@
+WEEK 2 - RETRIEVAL EXPERIMENT COMPARISON
+
+Dataset: Chinook
+Total questions: 20
+Embedding model: nomic-embed-text
+Table descriptions: Improved V2
+
+--------------------------------------------------
+METRIC                  FIXED K=3       FIXED K=5
+--------------------------------------------------
+
+Before BFS Recall       85%             95%
+After BFS Recall        90%             100%
+
+Average tables before   3.00            5.00
+Average tables after    3.50            6.05
+
+--------------------------------------------------
+
+ANALYSIS
+
+1. Fixed K=3 achieved 90% strict recall after BFS.
+
+2. Fixed K=5 achieved 100% strict recall after BFS.
+
+3. Increasing K improved initial semantic retrieval
+   from 85% to 95%.
+
+4. BFS improved recall by another 5 percentage points
+   in both configurations.
+
+5. K=5 requires more tables in the final schema:
+   6.05 compared with 3.50 for K=3.
+
+DECISION
+
+Select Fixed K=5 + BFS as the current retrieval
+configuration for the next integration experiment.
+
+Reason:
+Higher schema recall is currently more important
+than minimising the number of tables.
+
+IMPORTANT LIMITATION
+
+100% recall applies only to this 20-question
+evaluation dataset. It does not guarantee perfect
+retrieval on unseen questions.
