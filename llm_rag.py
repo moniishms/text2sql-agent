@@ -3,13 +3,12 @@ import json
 import time
 import sqlite3
 import ollama
+import sqlglot
 
+from sqlglot import exp
 from pathlib import Path
 from collections import Counter
 
-# ==================================================
-# 1. RETRIEVER IMPORTS (From Week 2 retriever.py)
-# ==================================================
 from retriever import (
     retrieve_tables,
     expand_tables,
@@ -19,33 +18,33 @@ from retriever import (
 
 
 # ==================================================
-# 2. CONFIGURATION & EXPERIMENT SETTINGS
+# 1. CONFIGURATION AND EXPERIMENT SETTINGS
 # ==================================================
 
 MODEL_NAME = "qwen-coder"
 
-BASE_DIR = Path(__file__).resolve().parent
+K = 5            # how many tables the search picks
+USE_BFS = True   # add linked tables using the foreign-key graph
 
+BASE_DIR = Path(__file__).resolve().parent
 DATABASE_PATH = BASE_DIR / "data" / "chinook.db"
 QUESTIONS_PATH = BASE_DIR / "data" / "chinook_questions.json"
-
 RESULTS_DIR = BASE_DIR / "results"
 
-# Isolated experiment name to never overwrite Week 1 files
-RUN_NAME = "week2_rag_k5_bfs"
+# Change this name for every experiment so nothing gets overwritten
+RUN_NAME = f"week2_rag_k{K}_{'bfs' if USE_BFS else 'nobfs'}"
 
 RESULTS_JSON = RESULTS_DIR / f"{RUN_NAME}_results.json"
 SUMMARY_FILE = RESULTS_DIR / f"{RUN_NAME}_summary.txt"
 
 
 # ==================================================
-# 3. CLEAN GENERATED SQL (Identical to Week 1)
+# 2. CLEAN GENERATED SQL (same as Week 1)
 # ==================================================
 
 def clean_sql(response):
     response = response.strip()
 
-    # Remove Markdown code fences
     match = re.search(
         r"```(?:sql)?\s*(.*?)```",
         response,
@@ -54,7 +53,6 @@ def clean_sql(response):
     if match:
         response = match.group(1).strip()
 
-    # Extract SELECT or WITH query
     match = re.search(
         r"\b(SELECT|WITH)\b.*?(?:;|$)",
         response,
@@ -67,7 +65,8 @@ def clean_sql(response):
 
 
 # ==================================================
-# 4. GENERATE SQL USING OLLAMA (Identical to Week 1)
+# 3. GENERATE SQL (same prompt as Week 1)
+#    Now also returns the prompt size
 # ==================================================
 
 def generate_sql(question, schema_text):
@@ -100,22 +99,18 @@ SQL:
 
     response = ollama.chat(
         model=MODEL_NAME,
-        messages=[
-            {
-                "role": "user",
-                "content": prompt,
-            }
-        ],
-        options={
-            "temperature": 0
-        },
+        messages=[{"role": "user", "content": prompt}],
+        options={"temperature": 0},
     )
 
-    return clean_sql(response.message.content)
+    sql = clean_sql(response.message.content)
+    prompt_tokens = response.prompt_eval_count   # tokens Ollama read
+    prompt_chars = len(prompt)                   # second check on prompt size
+    return sql, prompt_tokens, prompt_chars
 
 
 # ==================================================
-# 5. EXECUTE SQL SAFELY (Identical to Week 1)
+# 4. EXECUTE SQL SAFELY (same as Week 1)
 # ==================================================
 
 def execute_sql(query):
@@ -124,12 +119,7 @@ def execute_sql(query):
     if not query:
         raise ValueError("Empty SQL query.")
 
-    # Basic first-level read-only check
-    if not re.match(
-        r"^(SELECT|WITH)\b",
-        query,
-        re.IGNORECASE,
-    ):
+    if not re.match(r"^(SELECT|WITH)\b", query, re.IGNORECASE):
         raise ValueError("Only SELECT queries are allowed.")
 
     connection = sqlite3.connect(
@@ -138,20 +128,16 @@ def execute_sql(query):
     )
 
     try:
-        # Additional read-only protection
         connection.execute("PRAGMA query_only = ON")
-
         cursor = connection.cursor()
         cursor.execute(query)
-        rows = cursor.fetchall()
-
-        return rows
+        return cursor.fetchall()
     finally:
         connection.close()
 
 
 # ==================================================
-# 6. NORMALIZE AND COMPARE RESULTS (Identical to Week 1)
+# 5. COMPARE RESULTS (same as Week 1)
 # ==================================================
 
 def normalize_value(value):
@@ -161,32 +147,40 @@ def normalize_value(value):
 
 
 def compare_results(generated_rows, gold_rows, gold_sql):
-    generated = [
-        tuple(normalize_value(value) for value in row)
-        for row in generated_rows
-    ]
+    generated = [tuple(normalize_value(v) for v in row) for row in generated_rows]
+    expected = [tuple(normalize_value(v) for v in row) for row in gold_rows]
 
-    expected = [
-        tuple(normalize_value(value) for value in row)
-        for row in gold_rows
-    ]
-
-    has_order_by = re.search(
-        r"\bORDER\s+BY\b",
-        gold_sql,
-        re.IGNORECASE,
-    )
-
-    if has_order_by:
+    if re.search(r"\bORDER\s+BY\b", gold_sql, re.IGNORECASE):
         return generated == expected
 
-    # Compare as multisets:
-    # ignores row ordering but preserves duplicate counts.
     return Counter(generated) == Counter(expected)
 
 
 # ==================================================
-# 7. EVALUATE ONE QUESTION (Dynamic Schema RAG)
+# 6. NEW: WHICH TABLES DOES THE CORRECT SQL NEED?
+# ==================================================
+
+def tables_used(sql):
+    try:
+        tree = sqlglot.parse_one(sql, read="sqlite")
+    except Exception:
+        return set()
+    return {t.name.lower() for t in tree.find_all(exp.Table)}
+
+
+def classify_failure(result):
+    """Say why a question failed, so the failure analysis is easy."""
+    if result["result_correct"]:
+        return None
+    if not result["search_complete"]:
+        return "search_missed_table"
+    if not result["execution_success"]:
+        return "execution_error"
+    return "wrong_result"
+
+
+# ==================================================
+# 7. EVALUATE ONE QUESTION
 # ==================================================
 
 def evaluate_question(item):
@@ -203,18 +197,25 @@ def evaluate_question(item):
     print("=" * 60)
     print("Question:", question)
 
-    # 1. Retrieve Top-5 tables using cosine similarity
-    retrieved_tables = retrieve_tables(question, k=5)
+    # 1. Search for the top K tables
+    retrieved_tables = retrieve_tables(question, k=K)
 
-    # 2. Expand via BFS over foreign key relationship graph
-    expanded_set = expand_tables(retrieved_tables, graph)
-    expanded_tables = sorted(list(expanded_set))
+    # 2. Optionally add linked tables using the foreign-key graph
+    if USE_BFS:
+        expanded_tables = sorted(expand_tables(retrieved_tables, graph))
+    else:
+        expanded_tables = sorted(retrieved_tables)
 
-    # 3. Build pruned SQLite schema for retrieved + expanded tables only
+    # 3. Build the schema text from these tables only
     schema_text = get_relevant_schema(expanded_tables)
 
-    print(f"Top-5 Retrieved: {retrieved_tables}")
-    print(f"After BFS Expansion ({len(expanded_tables)} tables): {expanded_tables}")
+    # 4. Did the search find every table the correct SQL needs?
+    needed = tables_used(gold_sql)
+    search_complete = needed <= {t.lower() for t in expanded_tables}
+
+    print(f"Top-{K} retrieved: {retrieved_tables}")
+    print(f"Tables sent ({len(expanded_tables)}): {expanded_tables}")
+    print(f"Needed by correct SQL: {sorted(needed)} -> complete: {search_complete}")
 
     result = {
         "id": question_id,
@@ -223,71 +224,65 @@ def evaluate_question(item):
         "gold_sql": gold_sql,
         "retrieved_tables": retrieved_tables,
         "expanded_tables": expanded_tables,
+        "needed_tables": sorted(needed),
+        "search_complete": search_complete,
         "generated_sql": None,
         "execution_success": False,
         "result_correct": False,
         "generation_time_seconds": None,
+        "prompt_tokens": None,
+        "prompt_chars": None,
+        "failure_type": None,
         "error": None,
     }
 
     try:
-        # First execute reference SQL
         gold_rows = execute_sql(gold_sql)
     except Exception as error:
-        result["error"] = f"Reference SQL failed: {str(error)}"
+        result["error"] = f"Reference SQL failed: {error}"
         print(result["error"])
         return result
 
     try:
-        # Generate SQL using the retrieved per-question schema
         start_time = time.time()
-        generated_sql = generate_sql(question, schema_text)
-        generation_time = time.time() - start_time
-
+        generated_sql, prompt_tokens, prompt_chars = generate_sql(question, schema_text)
+        result["generation_time_seconds"] = round(time.time() - start_time, 3)
         result["generated_sql"] = generated_sql
-        result["generation_time_seconds"] = round(generation_time, 3)
+        result["prompt_tokens"] = prompt_tokens
+        result["prompt_chars"] = prompt_chars
 
         print("\nGenerated SQL:")
         print(generated_sql)
 
-        # Execute generated SQL
         generated_rows = execute_sql(generated_sql)
         result["execution_success"] = True
 
-        # Compare generated result with reference result
-        is_correct = compare_results(
-            generated_rows,
-            gold_rows,
-            gold_sql,
-        )
-
-        result["result_correct"] = is_correct
+        result["result_correct"] = compare_results(generated_rows, gold_rows, gold_sql)
         result["generated_rows"] = generated_rows
         result["gold_rows"] = gold_rows
 
-        if is_correct:
-            print("\nResult: CORRECT")
-        else:
-            print("\nResult: INCORRECT")
-
-        print("Generated rows:", generated_rows)
-        print("Expected rows:", gold_rows)
+        print("\nResult:", "CORRECT" if result["result_correct"] else "INCORRECT")
 
     except Exception as error:
         result["error"] = str(error)
         print("\nEvaluation failed:", error)
 
+    result["failure_type"] = classify_failure(result)
     return result
 
 
 # ==================================================
-# 8. MAIN EVALUATION PIPELINE
+# 8. MAIN
 # ==================================================
+
+def average(values):
+    values = [v for v in values if v is not None]
+    return sum(values) / len(values) if values else 0
+
 
 def main():
     if not DATABASE_PATH.exists():
         raise FileNotFoundError(f"Database not found: {DATABASE_PATH}")
-
     if not QUESTIONS_PATH.exists():
         raise FileNotFoundError(f"Questions JSON not found: {QUESTIONS_PATH}")
 
@@ -296,73 +291,53 @@ def main():
     with open(QUESTIONS_PATH, "r", encoding="utf-8") as file:
         questions = json.load(file)
 
-    if not isinstance(questions, list):
-        raise ValueError("JSON must contain a list of question objects.")
-
-    if len(questions) != 20:
-        print(f"WARNING: Expected 20 questions, but found {len(questions)}.")
-
     print("\n" + "=" * 60)
-    print("TEXT-TO-SQL RAG EVALUATION (Week 2)")
+    print("TEXT-TO-SQL RAG EVALUATION")
     print("=" * 60)
     print("Experiment:", RUN_NAME)
     print("Model:", MODEL_NAME)
-    print("Database:", DATABASE_PATH.name)
+    print("K:", K, "| BFS:", USE_BFS)
     print("Total questions:", len(questions))
 
-    results = []
-    total_expanded_tables = 0
-
-    for item in questions:
-        result = evaluate_question(item)
-        results.append(result)
-        total_expanded_tables += len(result["expanded_tables"])
-
-    # ==================================================
-    # 9. METRICS & AGGREGATION
-    # ==================================================
+    results = [evaluate_question(item) for item in questions]
 
     total = len(results)
-    correct = sum(1 for result in results if result["result_correct"])
-    executed = sum(1 for result in results if result["execution_success"])
-    accuracy = (correct / total) * 100 if total else 0
-    execution_rate = (executed / total) * 100 if total else 0
-    avg_tables_after_bfs = (total_expanded_tables / total) if total else 0
+    correct = sum(r["result_correct"] for r in results)
+    executed = sum(r["execution_success"] for r in results)
+    search_ok = sum(r["search_complete"] for r in results)
+    accuracy = correct / total * 100 if total else 0
+    execution_rate = executed / total * 100 if total else 0
+
+    avg_tables = average([len(r["expanded_tables"]) for r in results])
+    avg_tokens = average([r["prompt_tokens"] for r in results])
+    avg_chars = average([r["prompt_chars"] for r in results])
+    failure_counts = Counter(r["failure_type"] for r in results if r["failure_type"])
 
     difficulty_scores = {}
     for level in ["easy", "medium", "hard"]:
-        level_results = [
-            result for result in results
-            if result["difficulty"] == level
-        ]
-        level_correct = sum(
-            1 for result in level_results
-            if result["result_correct"]
-        )
-        level_total = len(level_results)
-        level_accuracy = (
-            (level_correct / level_total) * 100
-            if level_total else 0
-        )
+        group = [r for r in results if r["difficulty"] == level]
+        group_correct = sum(r["result_correct"] for r in group)
         difficulty_scores[level] = {
-            "correct": level_correct,
-            "total": level_total,
-            "accuracy": round(level_accuracy, 2),
+            "correct": group_correct,
+            "total": len(group),
+            "accuracy": round(group_correct / len(group) * 100, 2) if group else 0,
         }
-
-    # ==================================================
-    # 10. SAVE DETAILED RESULTS AS JSON
-    # ==================================================
 
     output = {
         "experiment": RUN_NAME,
         "model": MODEL_NAME,
+        "k": K,
+        "use_bfs": USE_BFS,
         "total_questions": total,
         "executed_successfully": executed,
         "execution_rate": round(execution_rate, 2),
         "correct_answers": correct,
         "accuracy": round(accuracy, 2),
-        "average_tables_after_bfs": round(avg_tables_after_bfs, 2),
+        "search_found_all_needed_tables": search_ok,
+        "average_tables_sent": round(avg_tables, 2),
+        "average_prompt_tokens": round(avg_tokens, 1),
+        "average_prompt_chars": round(avg_chars, 1),
+        "failure_counts": dict(failure_counts),
         "difficulty_scores": difficulty_scores,
         "results": results,
     }
@@ -370,59 +345,44 @@ def main():
     with open(RESULTS_JSON, "w", encoding="utf-8") as file:
         json.dump(output, file, indent=4, default=str)
 
-    # ==================================================
-    # 11. SAVE SUMMARY TXT
-    # ==================================================
-
     summary = f"""TEXT-TO-SQL RAG EVALUATION
 ========================================
 
 Experiment: {RUN_NAME}
 Model: {MODEL_NAME}
-Database: {DATABASE_PATH.name}
+K: {K} | BFS: {USE_BFS}
 
 TOTAL PERFORMANCE
 ----------------------------------------
-
 Total Questions: {total}
-Successfully Executed: {executed}
-Execution Rate: {execution_rate:.2f}%
+Successfully Executed: {executed} ({execution_rate:.2f}%)
+Correct Answers: {correct} ({accuracy:.2f}%)
 
-Correct Answers: {correct}
-Overall Accuracy: {accuracy:.2f}%
-Average Tables after BFS: {avg_tables_after_bfs:.2f}
+SEARCH QUALITY
+----------------------------------------
+Search found all needed tables: {search_ok}/{total}
+Average tables sent: {avg_tables:.2f}
+Average prompt tokens: {avg_tokens:.1f}
+Average prompt characters: {avg_chars:.1f}
 
+FAILURE TYPES
+----------------------------------------
+{dict(failure_counts) if failure_counts else "No failures"}
 
 DIFFICULTY-WISE PERFORMANCE
 ----------------------------------------
-
-Easy:
-{difficulty_scores['easy']['correct']}/{difficulty_scores['easy']['total']}
-Accuracy: {difficulty_scores['easy']['accuracy']}%
-
-Medium:
-{difficulty_scores['medium']['correct']}/{difficulty_scores['medium']['total']}
-Accuracy: {difficulty_scores['medium']['accuracy']}%
-
-Hard:
-{difficulty_scores['hard']['correct']}/{difficulty_scores['hard']['total']}
-Accuracy: {difficulty_scores['hard']['accuracy']}%
-
+Easy:   {difficulty_scores['easy']['correct']}/{difficulty_scores['easy']['total']}
+Medium: {difficulty_scores['medium']['correct']}/{difficulty_scores['medium']['total']}
+Hard:   {difficulty_scores['hard']['correct']}/{difficulty_scores['hard']['total']}
 ========================================
 """
 
     with open(SUMMARY_FILE, "w", encoding="utf-8") as file:
         file.write(summary)
 
-    # ==================================================
-    # 12. DISPLAY FINAL RESULTS
-    # ==================================================
-
     print("\n" + summary)
-    print("Detailed results saved to:")
-    print(RESULTS_JSON)
-    print("\nSummary saved to:")
-    print(SUMMARY_FILE)
+    print("Detailed results saved to:", RESULTS_JSON)
+    print("Summary saved to:", SUMMARY_FILE)
 
 
 if __name__ == "__main__":

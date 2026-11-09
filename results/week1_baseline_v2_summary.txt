@@ -15,6 +15,11 @@ Execution Rate: 85.00%
 Correct Answers: 17
 Overall Accuracy: 85.00%
 
+PROMPT SIZING METRICS
+----------------------------------------
+Average Prompt Tokens: 874.60
+Average Prompt Characters: 2995.90
+
 
 DIFFICULTY-WISE PERFORMANCE
 ----------------------------------------

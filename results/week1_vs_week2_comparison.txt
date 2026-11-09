@@ -1,0 +1,109 @@
+# Week 1 vs Week 2 — Text-to-SQL RAG Comparison
+
+## 1. Objective
+
+Compare the original Text-to-SQL system (Week 1) against the RAG-based system (Week 2).
+
+The main objective is to determine whether retrieving only relevant database tables can reduce the prompt size without reducing SQL generation accuracy.
+
+## 2. Experimental Configuration
+
+| Parameter | Configuration |
+|---|---|
+| LLM | Qwen Coder |
+| Database | Chinook SQLite |
+| Embedding model | nomic-embed-text |
+| Evaluation questions | 20 |
+| Week 1 approach | Full database schema in prompt |
+| Week 2 approach | Top-5 schema retrieval + BFS expansion |
+| Week 2 run | week2_rag_k5_bfs |
+
+Both experiments used the same 20 evaluation questions.
+
+## 3. Overall Performance
+
+| Metric | Week 1 — Full Schema | Week 2 — RAG |
+|---|---:|---:|
+| Total questions | 20 | 20 |
+| Successfully executed | 17 | 17 |
+| Execution rate | 85% | 85% |
+| Correct answers | 17 | 17 |
+| Accuracy | 85% | 85% |
+
+### Performance by difficulty
+
+| Difficulty | Week 1 | Week 2 |
+|---|---:|---:|
+| Easy | 6/6 (100%) | 6/6 (100%) |
+| Medium | 6/8 (75%) | 6/8 (75%) |
+| Hard | 5/6 (83.33%) | 5/6 (83.33%) |
+
+**Observation:** Introducing schema retrieval did not reduce the system's accuracy or execution rate on the Chinook evaluation.
+
+## 4. Prompt Size Comparison
+
+| Metric | Week 1 | Week 2 |
+|---|---:|---:|
+| Average prompt tokens | 874.6 | 611.7 |
+| Average prompt characters | 2,995.9 | 2,135.1 |
+| Average tables provided | 11 | 6.05 |
+
+### Reduction achieved
+
+- Prompt tokens reduced by approximately **30.1%**.
+- Prompt characters reduced by approximately **28.7%**.
+- Average number of tables supplied reduced by approximately **45%**.
+
+The RAG system provides a smaller, more focused schema context instead of sending all 11 tables for every question.
+
+*Note: The token reduction assumes the Week 1 and Week 2 token measurements were obtained using the same measurement method.*
+
+## 5. Week 2 Retrieval Configuration
+
+The Week 2 implementation uses:
+
+1. Semantic retrieval to select the five most relevant tables.
+2. A foreign-key relationship graph.
+3. BFS to expand the selected tables with connecting tables.
+4. Dynamic schema construction using the retrieved and expanded tables.
+5. Qwen Coder to generate SQL using the reduced schema.
+
+Average tables supplied after BFS: **6.05**.
+
+## 6. Failure Analysis
+
+Week 2 achieved 17 correct answers out of 20.
+
+The three failed questions were primarily SQL-generation problems:
+
+- **Q9:** Incorrect column reference. The generated query attempted to access `Total` from `InvoiceLine`, although that column belongs to `Invoice`.
+- **Q12:** Incorrect table alias and column reference. The generated query attempted to access `Name` through the `Album` alias instead of the `Artists` alias.
+- **Q17:** Incorrect join path and column references when calculating artist revenue.
+
+These failures indicate that finding relevant tables does not automatically guarantee that the LLM will construct correct joins and column references.
+
+## 7. Results and Interpretation
+
+The comparison demonstrates three important findings:
+
+1. Schema RAG preserved the original 85% accuracy on the Chinook evaluation.
+2. The average prompt size decreased substantially.
+3. Semantic retrieval combined with BFS can provide a smaller schema context while retaining the necessary relationships for the evaluated questions.
+
+However, the experiment does not demonstrate an accuracy improvement over the baseline. Its primary achievement is reducing the schema context while maintaining performance.
+
+## 8. Conclusion
+
+The Week 2 RAG implementation successfully demonstrated that a Text-to-SQL system does not need to send the entire database schema to the LLM for every question.
+
+On the Chinook dataset, the system maintained 85% accuracy while reducing average prompt tokens by approximately 30.1%.
+
+This supports the use of schema retrieval as a way to improve prompt efficiency in Text-to-SQL systems.
+
+Further evaluation on larger, mixed-schema databases is necessary to assess retrieval scalability and generalization.
+
+---
+
+**Experiment status:** Week 1 baseline and Week 2 RAG comparison documented.
+
+**Next planned evaluation:** Assess the retriever against a larger mixed-schema database and investigate retrieval failures.

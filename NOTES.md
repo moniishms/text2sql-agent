@@ -157,3 +157,48 @@ The experiment demonstrated that semantic retrieval and relationship-based expan
 3. Generate JOIN conditions from foreign-key relationships.
 4. Integrate the expanded schema into the LLM prompt.
 5. Evaluate the complete Schema RAG pipeline against the Week 1 baseline.
+
+## 8. Retriever Scalability Evaluation
+
+A separate experiment evaluated the retriever against an expanded schema pool of 39 tables instead of the original 11-table Chinook schema.
+
+### Results
+
+| Metric | 11-table pool | 39-table pool |
+|---|---:|---:|
+| Recall before BFS | 95% | 85% |
+| Recall after BFS | 100% | 85% |
+| Average tables before BFS | 5.00 | 5.00 |
+| Average tables after BFS | 6.05 | 5.40 |
+
+### Missed Questions in the 39-table Pool
+
+Three questions remained incomplete after retrieval and BFS expansion:
+
+- **Q15:** Customer was retrieved, but Invoice was missed. Semantically similar customer tables from other schemas competed with the required tables.
+- **Q16:** BFS successfully added Invoice, but Genre remained missing.
+- **Q19:** Genre and Track were retrieved, but InvoiceLine remained missing after BFS expansion.
+
+### Observations
+
+1. Retrieval recall decreased from 95% to 85% before BFS when the schema pool increased from 11 to 39 tables.
+2. BFS improved recall from 85% to 100% in the original 11-table pool.
+3. BFS did not improve recall in the 39-table experiment.
+4. Additional semantically similar tables make it harder for the retriever to identify the correct tables.
+5. BFS can add connecting tables when the required relationships are represented in the graph, but it cannot reliably recover every semantically missed table.
+
+This experiment demonstrates that retrieval becomes more challenging as the schema pool grows.
+
+## 9. Overall Conclusion
+
+Week 2 demonstrated two important results.
+
+**Prompt efficiency:** The RAG-based Text-to-SQL system maintained the Week 1 accuracy of 85% while reducing average prompt tokens by approximately 30.1%.
+
+**Retrieval scalability:** The retriever achieved 100% recall after BFS on the original 11-table schema pool, but recall fell to 85% on the expanded 39-table pool.
+
+These findings show that schema RAG can reduce prompt size without sacrificing accuracy on the original Chinook evaluation. However, retrieval quality becomes a challenge when the schema contains more tables with similar names and meanings.
+
+The next improvement should focus on retrieval quality in larger schema pools rather than changing the already evaluated baseline.
+
+**Week 2 status:** Core RAG implementation, evaluation, baseline comparison, and scalability experiment completed.

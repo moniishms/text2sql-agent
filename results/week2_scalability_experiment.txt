@@ -1,0 +1,87 @@
+# Week 2 – Retriever Scalability Experiment
+
+## 1. Objective
+
+The objective of this experiment was to evaluate how the schema retriever performs when the schema pool increases from the original 11-table Chinook database to a larger 39-table schema pool.
+
+The experiment investigates whether adding more tables affects retrieval accuracy and whether BFS-based relationship expansion can compensate for missed tables.
+
+## 2. Experimental Configuration
+
+| Parameter | Configuration |
+|---|---|
+| Original schema pool | 11 tables |
+| Expanded schema pool | 39 tables |
+| Evaluation questions | 20 |
+| Retrieval strategy | Fixed Top-K |
+| K value | 5 |
+| Relationship expansion | BFS |
+| Embedding model | nomic-embed-text |
+| Evaluation metric | Strict Recall@5 |
+
+## 3. Evaluation Results
+
+### Retrieval Performance
+
+| Metric | Before BFS | After BFS |
+|---|---:|---:|
+| Correctly retrieved questions | 17/20 | 17/20 |
+| Strict Recall | 85% | 85% |
+| Average tables retrieved | 5.00 | 5.40 |
+
+BFS increased the average number of retrieved tables from 5.00 to 5.40, but did not improve overall retrieval recall.
+
+## 4. Missed Questions Analysis
+
+### Q15
+
+**Required tables:**
+- Customer
+- Invoice
+
+**Initially retrieved:**
+- Customer
+- nw_customers
+- nw_employees
+- sakila_customer
+- sakila_staff
+
+**After BFS:**
+- Customer
+- nw_customers
+- nw_employees
+- sakila_customer
+- sakila_staff
+
+**Observation:** The retriever selected semantically similar customer-related tables from other schemas instead of retrieving the required Invoice table. BFS could not recover the missing table.
+
+### Q16
+
+**Required tables:**
+- Customer
+- Genre
+- Invoice
+- InvoiceLine
+- Track
+
+**Initially retrieved:**
+- Customer
+- InvoiceLine
+- nw_customer_demographics
+- nw_customers
+- Track
+
+**After BFS:**
+- Customer
+- Invoice
+- InvoiceLine
+- nw_customer_demographics
+- nw_customers
+- Track
+
+**Observation:** BFS successfully added Invoice but failed to retrieve Genre. Therefore, the complete set of required tables was still missing.
+
+### Q19
+
+**Required tables:**
+- Genre

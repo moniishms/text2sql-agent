@@ -5,6 +5,8 @@
     "execution_rate": 85.0,
     "correct_answers": 17,
     "accuracy": 85.0,
+    "average_prompt_tokens": 874.6,
+    "average_prompt_characters": 2995.9,
     "difficulty_scores": {
         "easy": {
             "correct": 6,
@@ -28,10 +30,12 @@
             "question": "How many customers are there in total?",
             "difficulty": "easy",
             "gold_sql": "SELECT COUNT(*) FROM Customer;",
-            "generated_sql": "SELECT COUNT(*) FROM Customer;",
+            "generated_sql": "SELECT COUNT(CustomerId) FROM Customer;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 6.543,
+            "generation_time_seconds": 7.261,
+            "prompt_tokens": 862,
+            "prompt_characters": 2945,
             "error": null,
             "generated_rows": [
                 [
@@ -52,7 +56,9 @@
             "generated_sql": "SELECT Name FROM Genre",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.168,
+            "generation_time_seconds": 0.202,
+            "prompt_tokens": 862,
+            "prompt_characters": 2942,
             "error": null,
             "generated_rows": [
                 [
@@ -217,7 +223,9 @@
             "generated_sql": "SELECT COUNT(CustomerId) AS NumberOfCustomers\nFROM Customer\nWHERE Country = 'Brazil';",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.326,
+            "generation_time_seconds": 0.387,
+            "prompt_tokens": 861,
+            "prompt_characters": 2942,
             "error": null,
             "generated_rows": [
                 [
@@ -238,7 +246,9 @@
             "generated_sql": "SELECT COUNT(*) AS NumberOfTracks\nFROM Track\nWHERE Milliseconds > 300000;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.378,
+            "generation_time_seconds": 0.504,
+            "prompt_tokens": 886,
+            "prompt_characters": 3017,
             "error": null,
             "generated_rows": [
                 [
@@ -259,7 +269,9 @@
             "generated_sql": "SELECT FirstName, LastName FROM Employee WHERE Title = 'Sales Support Agent';",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.276,
+            "generation_time_seconds": 0.427,
+            "prompt_tokens": 871,
+            "prompt_characters": 2991,
             "error": null,
             "generated_rows": [
                 [
@@ -298,7 +310,9 @@
             "generated_sql": "SELECT COUNT(*) FROM Album;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.175,
+            "generation_time_seconds": 0.271,
+            "prompt_tokens": 862,
+            "prompt_characters": 2942,
             "error": null,
             "generated_rows": [
                 [
@@ -319,7 +333,9 @@
             "generated_sql": "SELECT Country, COUNT(*) AS CustomerCount\nFROM Customer\nGROUP BY Country\nORDER BY CustomerCount DESC, Country;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.402,
+            "generation_time_seconds": 0.608,
+            "prompt_tokens": 882,
+            "prompt_characters": 3039,
             "error": null,
             "generated_rows": [
                 [
@@ -526,7 +542,9 @@
             "generated_sql": "SELECT BillingCountry, SUM(Total) AS TotalSales\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalSales DESC, BillingCountry;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.458,
+            "generation_time_seconds": 0.676,
+            "prompt_tokens": 876,
+            "prompt_characters": 3016,
             "error": null,
             "generated_rows": [
                 [
@@ -733,7 +751,9 @@
             "generated_sql": "SELECT SUM(T2.Total) AS TotalInvoices\nFROM Invoice AS T1\nJOIN InvoiceLine AS T2 ON T1.InvoiceId = T2.InvoiceId\nWHERE strftime('%Y', T1.InvoiceDate) = '2010';",
             "execution_success": false,
             "result_correct": false,
-            "generation_time_seconds": 0.749,
+            "generation_time_seconds": 1.091,
+            "prompt_tokens": 870,
+            "prompt_characters": 2958,
             "error": "no such column: T2.Total"
         },
         {
@@ -744,7 +764,9 @@
             "generated_sql": "SELECT g.Name, COUNT(t.TrackId) AS TrackCount\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nGROUP BY g.Name\nORDER BY TrackCount DESC, g.Name;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.647,
+            "generation_time_seconds": 0.939,
+            "prompt_tokens": 882,
+            "prompt_characters": 3032,
             "error": null,
             "generated_rows": [
                 [
@@ -959,7 +981,9 @@
             "generated_sql": "SELECT T.Name, T.Milliseconds\nFROM Track AS T\nORDER BY T.Milliseconds DESC\nLIMIT 5;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.395,
+            "generation_time_seconds": 0.58,
+            "prompt_tokens": 879,
+            "prompt_characters": 3010,
             "error": null,
             "generated_rows": [
                 [
@@ -1014,7 +1038,9 @@
             "generated_sql": "SELECT a.Name, COUNT(*) AS NumberOfAlbums\nFROM Album a\nJOIN Artists ar ON a.ArtistId = ar.ArtistId\nGROUP BY a.ArtistId\nORDER BY NumberOfAlbums DESC\nLIMIT 1;",
             "execution_success": false,
             "result_correct": false,
-            "generation_time_seconds": 0.672,
+            "generation_time_seconds": 0.989,
+            "prompt_tokens": 871,
+            "prompt_characters": 2987,
             "error": "no such column: a.Name"
         },
         {
@@ -1025,7 +1051,9 @@
             "generated_sql": "SELECT AVG(Total) AS AverageInvoiceTotal\nFROM Invoice;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.257,
+            "generation_time_seconds": 0.384,
+            "prompt_tokens": 861,
+            "prompt_characters": 2941,
             "error": null,
             "generated_rows": [
                 [
@@ -1046,7 +1074,9 @@
             "generated_sql": "SELECT T1.FirstName, T1.LastName, T1.Country\nFROM Customer AS T1\nWHERE T1.Email LIKE '%@gmail.com';",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.454,
+            "generation_time_seconds": 0.668,
+            "prompt_tokens": 874,
+            "prompt_characters": 3000,
             "error": null,
             "generated_rows": [
                 [
@@ -1141,7 +1171,9 @@
             "generated_sql": "SELECT c.FirstName, c.LastName, SUM(i.Total) AS TotalSpent\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nGROUP BY c.CustomerId\nORDER BY TotalSpent DESC\nLIMIT 3;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.696,
+            "generation_time_seconds": 1.015,
+            "prompt_tokens": 876,
+            "prompt_characters": 3001,
             "error": null,
             "generated_rows": [
                 [
@@ -1186,7 +1218,9 @@
             "generated_sql": "SELECT DISTINCT c.FirstName, c.LastName\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nJOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId\nJOIN Track t ON il.TrackId = t.TrackId\nJOIN Genre g ON t.GenreId = g.GenreId\nWHERE g.Name = 'Jazz';",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.984,
+            "generation_time_seconds": 1.456,
+            "prompt_tokens": 882,
+            "prompt_characters": 3030,
             "error": null,
             "generated_rows": [
                 [
@@ -1457,7 +1491,9 @@
             "generated_sql": "SELECT a.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Album a\nJOIN InvoiceLine il ON a.AlbumId = il.AlbumId\nGROUP BY a.ArtistId, a.Name\nORDER BY Revenue DESC\nLIMIT 3;",
             "execution_success": false,
             "result_correct": false,
-            "generation_time_seconds": 0.766,
+            "generation_time_seconds": 1.124,
+            "prompt_tokens": 886,
+            "prompt_characters": 3052,
             "error": "no such column: a.Name"
         },
         {
@@ -1468,7 +1504,9 @@
             "generated_sql": "SELECT strftime('%m', InvoiceDate) AS Month, SUM(Total) AS TotalSales\nFROM Invoice\nWHERE strftime('%Y', InvoiceDate) = '2011'\nGROUP BY Month\nORDER BY Month;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.654,
+            "generation_time_seconds": 0.968,
+            "prompt_tokens": 896,
+            "prompt_characters": 3050,
             "error": null,
             "generated_rows": [
                 [
@@ -1579,7 +1617,9 @@
             "generated_sql": "SELECT g.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nJOIN InvoiceLine il ON t.TrackId = il.TrackId\nGROUP BY g.Name\nORDER BY Revenue DESC\nLIMIT 3;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.83,
+            "generation_time_seconds": 1.224,
+            "prompt_tokens": 872,
+            "prompt_characters": 2983,
             "error": null,
             "generated_rows": [
                 [
@@ -1618,7 +1658,9 @@
             "generated_sql": "SELECT e.FirstName, e.LastName, COUNT(c.CustomerId) AS NumberOfCustomers\nFROM Employee e\nJOIN Customer c ON e.EmployeeId = c.SupportRepId\nGROUP BY e.EmployeeId\nORDER BY NumberOfCustomers DESC\nLIMIT 1;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.696,
+            "generation_time_seconds": 1.037,
+            "prompt_tokens": 881,
+            "prompt_characters": 3040,
             "error": null,
             "generated_rows": [
                 [

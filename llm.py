@@ -1,4 +1,3 @@
-
 import re
 import json
 import time
@@ -167,7 +166,11 @@ SQL:
         }
     )
 
-    return clean_sql(response.message.content)
+    # Change 1: Measure Ollama reported prompt tokens and character count
+    prompt_tokens = response.prompt_eval_count
+    prompt_characters = len(prompt)
+
+    return clean_sql(response.message.content), prompt_tokens, prompt_characters
 
 
 # ==================================================
@@ -223,7 +226,7 @@ def normalize_value(value):
     return value
 
 
-def compare_results(generated_rows, gold_rows,gold_sql):
+def compare_results(generated_rows, gold_rows, gold_sql):
 
     generated = [
         tuple(normalize_value(value) for value in row)
@@ -278,6 +281,8 @@ def evaluate_question(item, schema_text):
         "execution_success": False,
         "result_correct": False,
         "generation_time_seconds": None,
+        "prompt_tokens": None,
+        "prompt_characters": None,
         "error": None
     }
 
@@ -301,10 +306,13 @@ def evaluate_question(item, schema_text):
         # Generate SQL
         start_time = time.time()
 
-        generated_sql = generate_sql(
+        # Change 2: Unpack prompt_tokens and prompt_characters
+        generated_sql, prompt_tokens, prompt_characters = generate_sql(
             question,
             schema_text
         )
+        result["prompt_tokens"] = prompt_tokens
+        result["prompt_characters"] = prompt_characters
 
         generation_time = time.time() - start_time
 
@@ -408,6 +416,10 @@ def main():
     # Evaluate all questions
     results = []
 
+    # Change 3: Initialize token and character accumulators
+    total_prompt_tokens = 0
+    total_prompt_characters = 0
+
     for item in questions:
 
         result = evaluate_question(
@@ -417,11 +429,23 @@ def main():
 
         results.append(result)
 
+        # Accumulate metrics
+        total_prompt_tokens += result.get("prompt_tokens") or 0
+        total_prompt_characters += result.get("prompt_characters") or 0
+
     # ==================================================
     # 9. CALCULATE OVERALL SCORES
     # ==================================================
 
     total = len(results)
+
+    # Change 4: Calculate and print averages
+    avg_prompt_tokens = total_prompt_tokens / total if total else 0
+    avg_prompt_characters = total_prompt_characters / total if total else 0
+    print("\n" + "-" * 40)
+    print("Average prompt tokens:", round(avg_prompt_tokens, 2))
+    print("Average prompt characters:", round(avg_prompt_characters, 2))
+    print("-" * 40 + "\n")
 
     correct = sum(
         1 for result in results
@@ -482,6 +506,8 @@ def main():
         "execution_rate": round(execution_rate, 2),
         "correct_answers": correct,
         "accuracy": round(accuracy, 2),
+        "average_prompt_tokens": round(avg_prompt_tokens, 2),
+        "average_prompt_characters": round(avg_prompt_characters, 2),
         "difficulty_scores": difficulty_scores,
         "results": results
     }
@@ -519,6 +545,11 @@ Execution Rate: {execution_rate:.2f}%
 
 Correct Answers: {correct}
 Overall Accuracy: {accuracy:.2f}%
+
+PROMPT SIZING METRICS
+----------------------------------------
+Average Prompt Tokens: {avg_prompt_tokens:.2f}
+Average Prompt Characters: {avg_prompt_characters:.2f}
 
 
 DIFFICULTY-WISE PERFORMANCE

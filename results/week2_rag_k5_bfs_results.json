@@ -1,12 +1,20 @@
 {
     "experiment": "week2_rag_k5_bfs",
     "model": "qwen-coder",
+    "k": 5,
+    "use_bfs": true,
     "total_questions": 20,
     "executed_successfully": 17,
     "execution_rate": 85.0,
     "correct_answers": 17,
     "accuracy": 85.0,
-    "average_tables_after_bfs": 6.05,
+    "search_found_all_needed_tables": 20,
+    "average_tables_sent": 6.05,
+    "average_prompt_tokens": 611.7,
+    "average_prompt_chars": 2135.1,
+    "failure_counts": {
+        "execution_error": 3
+    },
     "difficulty_scores": {
         "easy": {
             "correct": 6,
@@ -46,10 +54,17 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "customer"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT COUNT(CustomerId) FROM Customer;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 39.806,
+            "generation_time_seconds": 4.913,
+            "prompt_tokens": 761,
+            "prompt_chars": 2588,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -83,10 +98,17 @@
                 "PlaylistTrack",
                 "Track"
             ],
+            "needed_tables": [
+                "genre"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT Name FROM Genre",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.212,
+            "generation_time_seconds": 0.269,
+            "prompt_tokens": 431,
+            "prompt_chars": 1552,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -264,10 +286,17 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "customer"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT COUNT(CustomerId) AS NumberOfCustomers\nFROM Customer\nWHERE Country = 'Brazil';",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.335,
+            "generation_time_seconds": 0.394,
+            "prompt_tokens": 760,
+            "prompt_chars": 2585,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -299,10 +328,17 @@
                 "PlaylistTrack",
                 "Track"
             ],
+            "needed_tables": [
+                "track"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT COUNT(*) AS NumberOfTracks\nFROM Track\nWHERE Milliseconds > 300000;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.419,
+            "generation_time_seconds": 0.509,
+            "prompt_tokens": 442,
+            "prompt_chars": 1619,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -336,10 +372,17 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "employee"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT FirstName, LastName\nFROM Employee\nWHERE Title = 'Sales Support Agent';",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.311,
+            "generation_time_seconds": 0.468,
+            "prompt_tokens": 770,
+            "prompt_chars": 2634,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -389,10 +432,17 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "album"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT COUNT(*) FROM Album;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.22,
+            "generation_time_seconds": 0.43,
+            "prompt_tokens": 415,
+            "prompt_chars": 1493,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -426,10 +476,17 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "customer"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT Country, COUNT(*) AS CustomerCount\nFROM Customer\nGROUP BY Country\nORDER BY CustomerCount DESC, Country;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.402,
+            "generation_time_seconds": 0.64,
+            "prompt_tokens": 781,
+            "prompt_chars": 2682,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -647,10 +704,17 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "invoice"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT \n    BillingCountry, \n    SUM(Total) AS TotalSales\nFROM \n    Invoice\nGROUP BY \n    BillingCountry\nORDER BY \n    TotalSales DESC, \n    BillingCountry;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.717,
+            "generation_time_seconds": 1.091,
+            "prompt_tokens": 717,
+            "prompt_chars": 2467,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -868,10 +932,17 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "invoice"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT SUM(T2.Total) AS TotalInvoices\nFROM Invoice AS T1\nJOIN InvoiceLine AS T2 ON T1.InvoiceId = T2.InvoiceId\nWHERE strftime('%Y', T1.InvoiceDate) = '2010';",
             "execution_success": false,
             "result_correct": false,
-            "generation_time_seconds": 0.862,
+            "generation_time_seconds": 1.306,
+            "prompt_tokens": 608,
+            "prompt_chars": 2111,
+            "failure_type": "execution_error",
             "error": "no such column: T2.Total"
         },
         {
@@ -894,10 +965,18 @@
                 "PlaylistTrack",
                 "Track"
             ],
+            "needed_tables": [
+                "genre",
+                "track"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT g.Name, COUNT(t.TrackId) AS TrackCount\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nGROUP BY g.Name\nORDER BY TrackCount DESC, g.Name;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.683,
+            "generation_time_seconds": 1.056,
+            "prompt_tokens": 431,
+            "prompt_chars": 1577,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -1123,10 +1202,17 @@
                 "PlaylistTrack",
                 "Track"
             ],
+            "needed_tables": [
+                "track"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT T.Name, T.Milliseconds\nFROM Track AS T\nORDER BY T.Milliseconds DESC\nLIMIT 5;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.429,
+            "generation_time_seconds": 0.657,
+            "prompt_tokens": 408,
+            "prompt_chars": 1495,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -1193,10 +1279,18 @@
                 "PlaylistTrack",
                 "Track"
             ],
+            "needed_tables": [
+                "album",
+                "artists"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT a.Name, COUNT(*) AS NumberOfAlbums\nFROM Album a\nJOIN Artists ar ON a.ArtistId = ar.ArtistId\nGROUP BY a.ArtistId\nORDER BY NumberOfAlbums DESC\nLIMIT 1;",
             "execution_success": false,
             "result_correct": false,
-            "generation_time_seconds": 0.67,
+            "generation_time_seconds": 1.006,
+            "prompt_tokens": 420,
+            "prompt_chars": 1532,
+            "failure_type": "execution_error",
             "error": "no such column: a.Name"
         },
         {
@@ -1218,10 +1312,17 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "invoice"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT AVG(Total) AS AverageInvoiceTotal\nFROM Invoice;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.269,
+            "generation_time_seconds": 0.41,
+            "prompt_tokens": 599,
+            "prompt_chars": 2094,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -1255,10 +1356,17 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "customer"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT T1.FirstName, T1.LastName, T1.Country\nFROM Customer AS T1\nWHERE T1.Email LIKE '%@gmail.com';",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.469,
+            "generation_time_seconds": 0.701,
+            "prompt_tokens": 773,
+            "prompt_chars": 2643,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -1366,10 +1474,18 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "customer",
+                "invoice"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT c.FirstName, c.LastName, SUM(i.Total) AS TotalSpent\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nGROUP BY c.CustomerId\nORDER BY TotalSpent DESC\nLIMIT 3;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.695,
+            "generation_time_seconds": 1.017,
+            "prompt_tokens": 775,
+            "prompt_chars": 2644,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -1427,10 +1543,21 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "customer",
+                "genre",
+                "invoice",
+                "invoiceline",
+                "track"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT DISTINCT c.FirstName, c.LastName\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nJOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId\nJOIN Track t ON il.TrackId = t.TrackId\nJOIN Genre g ON t.GenreId = g.GenreId\nWHERE g.Name = 'Jazz';",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 1.047,
+            "generation_time_seconds": 1.289,
+            "prompt_tokens": 660,
+            "prompt_chars": 2300,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -1713,10 +1840,20 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "album",
+                "artists",
+                "invoiceline",
+                "track"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT a.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Artists a\nJOIN Album al ON a.ArtistId = al.ArtistId\nJOIN Invoice i ON al.AlbumId = i.AlbumId\nJOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId\nGROUP BY a.ArtistId\nORDER BY Revenue DESC\nLIMIT 3;",
             "execution_success": false,
             "result_correct": false,
-            "generation_time_seconds": 1.107,
+            "generation_time_seconds": 1.681,
+            "prompt_tokens": 644,
+            "prompt_chars": 2265,
+            "failure_type": "execution_error",
             "error": "no such column: i.AlbumId"
         },
         {
@@ -1738,10 +1875,17 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "invoice"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT strftime('%m', InvoiceDate) AS Month, SUM(Total) AS TotalSales\nFROM Invoice\nWHERE strftime('%Y', InvoiceDate) = '2011'\nGROUP BY Month\nORDER BY Month;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.665,
+            "generation_time_seconds": 1.101,
+            "prompt_tokens": 634,
+            "prompt_chars": 2203,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -1863,10 +2007,19 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "genre",
+                "invoiceline",
+                "track"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT g.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nJOIN InvoiceLine il ON t.TrackId = il.TrackId\nGROUP BY g.Name\nORDER BY Revenue DESC\nLIMIT 3;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.866,
+            "generation_time_seconds": 1.343,
+            "prompt_tokens": 425,
+            "prompt_chars": 1534,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [
@@ -1918,10 +2071,18 @@
                 "InvoiceLine",
                 "Track"
             ],
+            "needed_tables": [
+                "customer",
+                "employee"
+            ],
+            "search_complete": true,
             "generated_sql": "SELECT e.FirstName, e.LastName, COUNT(c.CustomerId) AS NumberOfCustomers\nFROM Employee e\nJOIN Customer c ON e.EmployeeId = c.SupportRepId\nGROUP BY e.EmployeeId\nORDER BY NumberOfCustomers DESC\nLIMIT 1;",
             "execution_success": true,
             "result_correct": true,
-            "generation_time_seconds": 0.711,
+            "generation_time_seconds": 1.073,
+            "prompt_tokens": 780,
+            "prompt_chars": 2683,
+            "failure_type": null,
             "error": null,
             "generated_rows": [
                 [

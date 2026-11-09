@@ -3,33 +3,28 @@ TEXT-TO-SQL RAG EVALUATION
 
 Experiment: week2_rag_k5_bfs
 Model: qwen-coder
-Database: chinook.db
+K: 5 | BFS: True
 
 TOTAL PERFORMANCE
 ----------------------------------------
-
 Total Questions: 20
-Successfully Executed: 17
-Execution Rate: 85.00%
+Successfully Executed: 17 (85.00%)
+Correct Answers: 17 (85.00%)
 
-Correct Answers: 17
-Overall Accuracy: 85.00%
-Average Tables after BFS: 6.05
+SEARCH QUALITY
+----------------------------------------
+Search found all needed tables: 20/20
+Average tables sent: 6.05
+Average prompt tokens: 611.7
+Average prompt characters: 2135.1
 
+FAILURE TYPES
+----------------------------------------
+{'execution_error': 3}
 
 DIFFICULTY-WISE PERFORMANCE
 ----------------------------------------
-
-Easy:
-6/6
-Accuracy: 100.0%
-
-Medium:
-6/8
-Accuracy: 75.0%
-
-Hard:
-5/6
-Accuracy: 83.33%
-
+Easy:   6/6
+Medium: 6/8
+Hard:   5/6
 ========================================
