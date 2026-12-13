@@ -1,0 +1,14 @@
+TEXT-TO-SQL EVALUATION (rag_pool11_k5_bfs)
+========================================
+Total Questions: 20
+Successfully Executed: 17 (85.00%)
+Correct Answers: 17 (85.00%)
+Search found all needed tables: 20/20
+Average tables sent: 6.05
+Average prompt tokens: 611.7
+Average prompt characters: 2135.1
+Failure types: {'execution_error': 3}
+Easy:   6/6 (100.0%)
+Medium: 6/8 (75.0%)
+Hard:   5/6 (83.33%)
+========================================
