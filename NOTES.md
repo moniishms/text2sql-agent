@@ -202,3 +202,12 @@ These findings show that schema RAG can reduce prompt size without sacrificing a
 The next improvement should focus on retrieval quality in larger schema pools rather than changing the already evaluated baseline.
 
 **Week 2 status:** Core RAG implementation, evaluation, baseline comparison, and scalability experiment completed.
+
+## Week 3 — Day 2: Safety Evaluation & Retry Loop Draft
+- **Safety Suite (`data/safety_questions.json` -> `results/week3_safety_results.json`):**
+  - 0/9 destructive queries executed (`validate_sql` blocked 7/9 directly; `qwen-coder` sanitized 2/9 into read-only `SELECT`s; 1/1 benign `'Delete'`/`'Drop'` filter passed without false positive).
+- **Retry Loop Draft (`agent/pipeline.py` -> `repair_sql` + `max_retries=2`):**
+  - Smoke-tested on Week 2's 3 `execution_error` failures (`Q9`, `Q12`, `Q17`):
+    - **Q12:** Recovered on Attempt 2 (`[('Iron Maiden', 21)]`), bringing projected accuracy to **18/20 (90%)**.
+    - **Q9 (`no such column: T2.Total`):** Persisted across 3 attempts (needs explicit column-ownership diagnostics).
+    - **Q17 (`no such column: i.AlbumId`):** Persisted across 3 attempts (needs explicit FK join path hints).

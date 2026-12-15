@@ -6,7 +6,7 @@ from collections import deque
 from pathlib import Path
 import numpy as np
 import ollama
-from safety.validator import execute_sql
+from safety.validator import execute_sql, SafetyViolationError
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 RELATIONS_PATH = BASE_DIR / "data" / "relations.json"
@@ -251,12 +251,51 @@ SQL:
     return sql, response.prompt_eval_count, len(prompt)
 
 
+def repair_sql(question, schema_text, failed_sql, error_message, model_name="qwen-coder"):
+    prompt = f"""
+You are an expert SQLite Text-to-SQL assistant.
+
+Your previous SQLite query failed to execute. Fix the query using the error message and schema below.
+
+DATABASE SCHEMA:
+{schema_text}
+
+USER QUESTION:
+{question}
+
+PREVIOUS FAILED SQL:
+{failed_sql}
+
+SQLITE ERROR MESSAGE:
+{error_message}
+
+RULES:
+1. Return exactly one valid SQLite SELECT query.
+2. Check which table actually owns each column in the schema above.
+3. Use valid JOIN conditions matching the FOREIGN KEY definitions.
+4. Use only tables and columns present in the schema.
+5. Return SQL only, without explanations.
+
+FIXED SQL:
+"""
+
+    response = ollama.chat(
+        model=model_name,
+        messages=[{"role": "user", "content": prompt}],
+        options={"temperature": 0},
+    )
+
+    sql = clean_sql(response.message.content)
+    return sql, response.prompt_eval_count, len(prompt)
+
+
 def answer_question(question, settings):
     mode = settings.get("mode", "rag")
     pool = settings.get("pool", "11")
     k = settings.get("k", 5)
     use_bfs = settings.get("use_bfs", True)
     model_name = settings.get("model_name", "qwen-coder")
+    max_retries = settings.get("max_retries", 0)
     db_path = settings.get(
         "db_path",
         DISTRACTOR_39_PATH if pool == "39" else CHINOOK_11_PATH,
@@ -278,24 +317,50 @@ def answer_question(question, settings):
     generated_sql, prompt_tokens, prompt_chars = generate_sql(
         question, schema_text, model_name=model_name
     )
-    generation_time = round(time.time() - start_time, 3)
+    generation_time = time.time() - start_time
 
     output = {
         "retrieved_tables": retrieved_tables,
         "expanded_tables": expanded_tables,
         "generated_sql": generated_sql,
-        "generation_time_seconds": generation_time,
+        "generation_time_seconds": round(generation_time, 3),
         "prompt_tokens": prompt_tokens,
         "prompt_chars": prompt_chars,
         "rows": None,
         "execution_success": False,
         "error": None,
+        "attempts": 0,
+        "blocked_by_safety": False,
     }
 
-    try:
-        output["rows"] = execute_sql(generated_sql, db_path)
-        output["execution_success"] = True
-    except Exception as error:
-        output["error"] = str(error)
+    while True:
+        output["attempts"] += 1
+        try:
+            output["rows"] = execute_sql(generated_sql, db_path)
+            output["execution_success"] = True
+            output["error"] = None
+            break
+        except SafetyViolationError as error:
+            output["error"] = str(error)
+            output["blocked_by_safety"] = True
+            break
+        except sqlite3.Error as error:
+            output["error"] = str(error)
+            if output["attempts"] > max_retries:
+                break
+
+            retry_start = time.time()
+            generated_sql, retry_tokens, retry_chars = repair_sql(
+                question,
+                schema_text,
+                generated_sql,
+                output["error"],
+                model_name=model_name,
+            )
+            generation_time += time.time() - retry_start
+            output["generated_sql"] = generated_sql
+            output["generation_time_seconds"] = round(generation_time, 3)
+            output["prompt_tokens"] += retry_tokens
+            output["prompt_chars"] += retry_chars
 
     return output
