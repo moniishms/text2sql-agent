@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import ollama
 from safety.validator import execute_sql, SafetyViolationError
+import sqlglot
+from sqlglot import exp
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 RELATIONS_PATH = BASE_DIR / "data" / "relations.json"
@@ -153,6 +155,7 @@ def expand_tables(selected_tables, g=graph):
     return expanded
 
 
+
 def get_relevant_schema(selected_tables, db_path):
     connection = sqlite3.connect(
         f"file:{Path(db_path).resolve().as_posix()}?mode=ro",
@@ -190,6 +193,83 @@ def get_relevant_schema(selected_tables, db_path):
     finally:
         connection.close()
 
+def get_fk_hints(selected_tables, g=graph):
+    """Builds explicit JOIN condition hints for edges between selected tables."""
+    allowed = set(g.keys()) if selected_tables is None else set(selected_tables)
+    seen_pairs = set()
+    hints = []
+
+    for table in sorted(allowed):
+        for edge in g.get(table, []):
+            target = edge["table"]
+            if target not in allowed:
+                continue
+            pair = tuple(sorted((table, target)))
+            if pair in seen_pairs:
+                continue
+            seen_pairs.add(pair)
+            hints.append(
+                f"- {table}.{edge['from_column']} = {target}.{edge['to_column']}"
+            )
+
+    return "\n".join(hints) if hints else "None"
+
+def diagnose_column_error(failed_sql, error_message, selected_tables, db_path):
+    match = re.search(
+        r"no such column:\s*(?:([A-Za-z0-9_]+)\.)?([A-Za-z0-9_]+)",
+        error_message,
+        re.IGNORECASE,
+    )
+    if not match:
+        return ""
+
+    alias_or_table, col_name = match.group(1), match.group(2)
+
+    alias_map = {}
+    try:
+        tree = sqlglot.parse_one(failed_sql, read="sqlite")
+        for tbl in tree.find_all(exp.Table):
+            real_name = tbl.name
+            alias_map[real_name.lower()] = real_name
+            if tbl.alias:
+                alias_map[tbl.alias.lower()] = real_name
+    except sqlglot.errors.SqlglotError:
+        pass
+
+    uri = f"file:{Path(db_path).resolve().as_posix()}?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    try:
+        cursor = conn.cursor()
+        if selected_tables is None:
+            cursor.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            )
+            tables = [r[0] for r in cursor.fetchall()]
+        else:
+            tables = list(selected_tables)
+
+        owners = []
+        for t in sorted(tables):
+            cursor.execute(f'PRAGMA table_info("{t}")')
+            cols = [row[1] for row in cursor.fetchall()]
+            if any(c.lower() == col_name.lower() for c in cols):
+                owners.append(t)
+    finally:
+        conn.close()
+
+    notes = []
+    if alias_or_table:
+        resolved = alias_map.get(alias_or_table.lower(), alias_or_table)
+        notes.append(
+            f"Alias '{alias_or_table}' refers to table '{resolved}', which does NOT have column '{col_name}'."
+        )
+    if owners:
+        notes.append(f"Column '{col_name}' exists in table(s): {', '.join(owners)}.")
+    else:
+        notes.append(f"Column '{col_name}' does not exist in any retrieved table.")
+
+    return "\nDIAGNOSTIC HINT:\n" + "\n".join(f"- {n}" for n in notes)
+
 
 def clean_sql(response):
     response = response.strip()
@@ -213,7 +293,12 @@ def clean_sql(response):
     return response
 
 
-def generate_sql(question, schema_text, model_name="qwen-coder"):
+def generate_sql(question, schema_text, fk_hints="", model_name="qwen-coder"):
+    fk_block = (
+        f"\nVALID JOIN CONDITIONS (use ONLY these edges to join tables):\n{fk_hints}\n"
+        if fk_hints
+        else ""
+    )
     prompt = f"""
 You are an expert SQLite Text-to-SQL assistant.
 
@@ -222,7 +307,7 @@ into one correct SQLite SELECT query.
 
 DATABASE SCHEMA:
 {schema_text}
-
+{fk_block}
 USER QUESTION:
 {question}
 
@@ -251,7 +336,12 @@ SQL:
     return sql, response.prompt_eval_count, len(prompt)
 
 
-def repair_sql(question, schema_text, failed_sql, error_message, model_name="qwen-coder"):
+def repair_sql(question, schema_text, failed_sql, error_message, fk_hints="",diagnostic_hint="", model_name="qwen-coder"):
+    fk_block = (
+        f"\nVALID JOIN CONDITIONS (use ONLY these edges to join tables):\n{fk_hints}\n"
+        if fk_hints
+        else ""
+    )
     prompt = f"""
 You are an expert SQLite Text-to-SQL assistant.
 
@@ -259,7 +349,7 @@ Your previous SQLite query failed to execute. Fix the query using the error mess
 
 DATABASE SCHEMA:
 {schema_text}
-
+{fk_block}
 USER QUESTION:
 {question}
 
@@ -267,7 +357,7 @@ PREVIOUS FAILED SQL:
 {failed_sql}
 
 SQLITE ERROR MESSAGE:
-{error_message}
+{error_message}{diagnostic_hint}
 
 RULES:
 1. Return exactly one valid SQLite SELECT query.
@@ -288,12 +378,13 @@ FIXED SQL:
     sql = clean_sql(response.message.content)
     return sql, response.prompt_eval_count, len(prompt)
 
-
 def answer_question(question, settings):
+    use_col_check = settings.get("use_col_check", False)
     mode = settings.get("mode", "rag")
     pool = settings.get("pool", "11")
     k = settings.get("k", 5)
     use_bfs = settings.get("use_bfs", True)
+    use_fk_hints = settings.get("use_fk_hints", False)
     model_name = settings.get("model_name", "qwen-coder")
     max_retries = settings.get("max_retries", 0)
     db_path = settings.get(
@@ -313,9 +404,11 @@ def answer_question(question, settings):
             expanded_tables = sorted(retrieved_tables)
         schema_text = get_relevant_schema(expanded_tables, db_path)
 
+    fk_hints = get_fk_hints(expanded_tables, graph) if use_fk_hints else ""
+
     start_time = time.time()
     generated_sql, prompt_tokens, prompt_chars = generate_sql(
-        question, schema_text, model_name=model_name
+        question, schema_text,fk_hints=fk_hints, model_name=model_name
     )
     generation_time = time.time() - start_time
 
@@ -348,6 +441,11 @@ def answer_question(question, settings):
             output["error"] = str(error)
             if output["attempts"] > max_retries:
                 break
+            diagnostic_hint = (
+                diagnose_column_error(generated_sql, output["error"], expanded_tables, db_path)
+                if use_col_check
+                else ""
+            )
 
             retry_start = time.time()
             generated_sql, retry_tokens, retry_chars = repair_sql(
@@ -355,6 +453,8 @@ def answer_question(question, settings):
                 schema_text,
                 generated_sql,
                 output["error"],
+                fk_hints=fk_hints,
+                diagnostic_hint=diagnostic_hint,
                 model_name=model_name,
             )
             generation_time += time.time() - retry_start

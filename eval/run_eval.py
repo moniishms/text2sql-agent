@@ -22,6 +22,9 @@ SETTINGS = {
     "pool": "11",
     "k": 5,
     "use_bfs": True,
+    "use_fk_hints": True,
+    "use_col_check": True,
+    "max_retries": 2,
 }
 
 SETTINGS["db_path"] = (
@@ -29,9 +32,15 @@ SETTINGS["db_path"] = (
 )
 
 if SETTINGS["mode"] == "baseline":
-    RUN_NAME = f"baseline_pool{SETTINGS['pool']}"
+    RUN_NAME = f"baseline_pool{SETTINGS['pool']}_r{SETTINGS['max_retries']}"
 else:
-    RUN_NAME = f"rag_pool{SETTINGS['pool']}_k{SETTINGS['k']}_{'bfs' if SETTINGS['use_bfs'] else 'nobfs'}"
+    RUN_NAME = (
+        f"rag_pool{SETTINGS['pool']}_k{SETTINGS['k']}"
+        f"_{'bfs' if SETTINGS['use_bfs'] else 'nobfs'}"
+        f"_{'fk' if SETTINGS['use_fk_hints'] else 'nofk'}"
+        f"_{'col' if SETTINGS['use_col_check'] else 'nocol'}"
+        f"_r{SETTINGS['max_retries']}"
+    )
 
 RESULTS_JSON = RESULTS_DIR / f"{RUN_NAME}_results.json"
 SUMMARY_FILE = RESULTS_DIR / f"{RUN_NAME}_summary.txt"
@@ -136,6 +145,7 @@ def evaluate_question(item):
         "generated_sql": pipeline_out["generated_sql"],
         "execution_success": pipeline_out["execution_success"],
         "result_correct": result_correct,
+        "attempts": pipeline_out["attempts"],
         "generation_time_seconds": pipeline_out["generation_time_seconds"],
         "prompt_tokens": pipeline_out["prompt_tokens"],
         "prompt_chars": pipeline_out["prompt_chars"],

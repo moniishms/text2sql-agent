@@ -211,3 +211,51 @@ The next improvement should focus on retrieval quality in larger schema pools ra
     - **Q12:** Recovered on Attempt 2 (`[('Iron Maiden', 21)]`), bringing projected accuracy to **18/20 (90%)**.
     - **Q9 (`no such column: T2.Total`):** Persisted across 3 attempts (needs explicit column-ownership diagnostics).
     - **Q17 (`no such column: i.AlbumId`):** Persisted across 3 attempts (needs explicit FK join path hints).
+  # Week 3 — Self-Correction, Foreign Key Hints & Ablation Results
+
+**Model & Setup:** `qwen-coder` (`Qwen2.5-Coder-3B-Instruct`, Q4_K_M, temperature 0)  
+**Dataset:** 20 Chinook SQLite questions (`data/chinook_questions.json`), 11-table pool (`chinook.db`)  
+**Retry Budget:** `max_retries=2` (up to 3 total attempts: 1 initial + 2 repairs)
+
+---
+
+## 1. What Was Built (Day 3)
+* **Foreign Key Join Hints (`get_fk_hints`):** Wired into `agent/pipeline.py` to inject explicit foreign key relationships into `generate_sql` and `repair_sql` for the expanded tables. Fixed the multi-hop join hallucination on Q17 (`Album -> Track -> InvoiceLine` instead of `al.AlbumId = i.AlbumId`).
+* **Column & Alias Diagnostic (`diagnose_column_error`):** Built with `sqlglot` + SQLite schema lookups to detect alias/table ownership mismatches (e.g., `no such column: X.Y`) and return targeted repair hints showing which table actually owns the column.
+* **Experiment Tracking (`eval/run_eval.py`):** Added `use_fk_hints`, `use_col_check`, `max_retries`, and `attempts` logging. Updated `RUN_NAME` so each ablation writes its own `*_results.json` and `*_summary.txt` in `results/`. Run via `python -m eval.run_eval`.
+
+---
+
+## 2. Experiment Results (11-Table Pool)
+
+| Experiment | Run Name | Flags | Exec Rate | Accuracy | Easy | Med | Hard | Avg Tokens | Avg Chars | Failures |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **B** | `rag_pool11_k5_bfs_nofk_nocol_r2` | `fk=False, col=False` | 90.0% (18/20) | **90.0% (18/20)** | **6/6** | 7/8 | 5/6 | **771.2** | **2690.6** | `2 exec_err` |
+| **C** | `rag_pool11_k5_bfs_fk_nocol_r2` | `fk=True, col=False` | 90.0% (18/20) | 80.0% (16/20) | 4/6 | 7/8 | 5/6 | 843.3 | 2982.2 | `2 exec_err, 2 wrong_res` |
+| **D** | `rag_pool11_k5_bfs_fk_col_r2` | `fk=True, col=True` | 90.0% (18/20) | 80.0% (16/20) | 4/6 | 7/8 | 5/6 | 852.4 | 3014.7 | `2 exec_err, 2 wrong_res` |
+
+* **Retrieval Recall:** `20/20 (100%)` across all three runs (`avg 6.05` tables sent).
+* **Retry Budget Check:** Tested `max_retries=3` (4 total attempts) on Q17—it remained stuck on the exact same error (`il.CustomerId`) and burned ~830 extra tokens (`2350 -> 3179`). Kept `max_retries=2`.
+
+---
+
+## 3. Key Findings & Failure Analysis
+
+### Why B (`nofk_nocol`) Beat C and D
+Always-on FK hints in `generate_sql` caused the 3B model to **over-join** on simple single-table questions—treating the listed foreign keys like a checklist of tables it had to include:
+
+* **Q2 (Easy — `wrong_result` in C/D, passed in B):** Asked for music genre names. Joined `Genre -> Track` and selected `DISTINCT T2.Name` (returned track names instead of 25 genres).
+* **Q5 (Easy — `wrong_result` in C/D, passed in B):** Asked for employees with title `'Sales Support Agent'`. Joined `Employee -> Customer` and selected `T2.FirstName, T2.LastName` (returned all 59 customers instead of 3 employees).
+* **Q8 (Medium — `execution_error` in C/D, passed in B):** Only needed `Invoice`, but joined `Customer` and `InvoiceLine`, then threw `no such column: T3.BillingCountry`.
+
+### Where FK Hints & Diagnostics Actually Helped
+* **Q9 (Medium):** Went from `execution_error` (`no such column: T2.Total`, `attempts: 3`) in B to an **Attempt 1 pass** (`481.45`) in D.
+* **Q12 (Medium):** Went from `attempts: 2` in B to an **Attempt 1 pass** (`Iron Maiden, 21`) in D.
+* **Q17 (Hard):** `diagnose_column_error` resolved `a.Name -> JOIN Artists ar` and `ar.Name`, but the query still failed with `no such column: il.CustomerId` because `Customer` sits in `expanded_tables` as a distractor.
+
+---
+
+## 4. Next Steps (Day 4 & 39-Table Pool)
+1. **Decouple `fk_hints` from Attempt 1 (Day 4):** Keep `generate_sql` clean (no `fk_hints`, matching Experiment B) and only pass `fk_hints` + `diagnostic_hint` inside `repair_sql` when Attempt 1 throws a `sqlite3.Error`.
+2. **Test `fk=False, col=True` ablation:** Verify that clean Attempt 1 + diagnostic repair preserves 6/6 on Easy while fixing Q9.
+3. **Move to the 39-table distractor pool:** Once the 11-table prompting/repair loop is locked down, flip `"pool": "39"` in `eval/run_eval.py` (`chinook_distractor_40.db`) to evaluate the pipeline under distractor noise—where post-BFS recall was previously 85% (missing Q15, Q16, Q19).
