@@ -259,3 +259,64 @@ Always-on FK hints in `generate_sql` caused the 3B model to **over-join** on sim
 1. **Decouple `fk_hints` from Attempt 1 (Day 4):** Keep `generate_sql` clean (no `fk_hints`, matching Experiment B) and only pass `fk_hints` + `diagnostic_hint` inside `repair_sql` when Attempt 1 throws a `sqlite3.Error`.
 2. **Test `fk=False, col=True` ablation:** Verify that clean Attempt 1 + diagnostic repair preserves 6/6 on Easy while fixing Q9.
 3. **Move to the 39-table distractor pool:** Once the 11-table prompting/repair loop is locked down, flip `"pool": "39"` in `eval/run_eval.py` (`chinook_distractor_40.db`) to evaluate the pipeline under distractor noise—where post-BFS recall was previously 85% (missing Q15, Q16, Q19).
+
+# Week 3 (Day 4) — Repair-Only FK Hints & 39-Table Distractor Pool Scaling
+
+**Model & Setup:** `qwen-coder` (`Qwen2.5-Coder-3B-Instruct`, Q4_K_M, temperature 0)  
+**Datasets:** 20 Chinook SQLite questions (`data/chinook_questions.json`)  
+- 11-table pool: `data/chinook.db`  
+- 39-table distractor pool: `data/chinook_distractors_40.db` (Chinook + Northwind `nw_*` + Sakila `sakila_*`)  
+**Retry Budget:** `max_retries=2` (up to 3 total attempts: 1 initial + 2 repairs)
+
+---
+
+## 1. What Changed (Day 4)
+* **Decoupled `fk_hints` from Attempt 1 (`agent/pipeline.py`):** Kept `generate_sql()` clean by passing `fk_hints=""` on the initial generation pass. `fk_hints` and `diagnostic_hint` are now injected **only inside `repair_sql()`** when Attempt 1 throws a `sqlite3.Error`.
+* **Expanded Evaluation to the 39-Table Pool (`eval/run_eval.py`):** Tested the locked-in repair-only pipeline against the 39-table distractor pool at `k=5` and `k=8`.
+
+---
+
+## 2. Experiment Results
+
+### 11-Table Pool (Chinook) — Over-Joining Fix
+
+| Run | Attempt 1 | Repair Loop | Search Recall | Avg Tokens | Exec Rate | Accuracy | Easy | Med | Hard | Failures |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **B** (`nofk_nocol`) | Clean | Error only | 20/20 (100%) | 771.2 | 90.0% (18/20) | **90.0% (18/20)** | **6/6** | 7/8 | 5/6 | `2 exec_err` |
+| **C** (`fk_nocol`) | `fk_hints` | `fk_hints` | 20/20 (100%) | 843.3 | 90.0% (18/20) | 80.0% (16/20) | 4/6 | 7/8 | 5/6 | `2 exec_err, 2 wrong_res` |
+| **D** (`fk_col`) | `fk_hints` | `fk_hints + col` | 20/20 (100%) | 852.4 | 90.0% (18/20) | 80.0% (16/20) | 4/6 | 7/8 | 5/6 | `2 exec_err, 2 wrong_res` |
+| **D (repair-only)** | **Clean** | **`fk_hints + col`** | **20/20 (100%)** | **759.8** | **95.0% (19/20)** | **90.0% (18/20)** | **6/6** | **7/8** | **5/6** | `1 wrong_res, 1 exec_err` |
+
+### 39-Table Distractor Pool (`chinook_distractors_40.db`)
+
+| Run | Pool | `k` | Search Recall | Avg Tables | Avg Tokens | Exec Rate | Accuracy | Easy | Med | Hard | Failures |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **39-table `k=5`** | 39 | 5 | 17/20 (85%) | 5.40 | **622.2** | 90.0% (18/20) | 70.0% (14/20) | 5/6 | 6/8 | 3/6 | `3 wrong_res, 2 missed_tbl, 1 exec_err` |
+| **39-table `k=8`** | 39 | 8 | **20/20 (100%)** | 8.35 | 798.8 | **95.0% (19/20)** | **85.0% (17/20)** | 5/6 | **7/8** | **5/6** | `2 wrong_res, 1 exec_err` |
+
+---
+
+## 3. Key Findings & Failure Analysis
+
+### 11-Table Repair-Only Win
+* **Regressions removed:** Moving `fk_hints` out of Attempt 1 immediately fixed **Q2**, **Q5**, and **Q8**—bringing Easy back to **6/6 (100%)**.
+* **Best efficiency:** Hit **95.0% execution (19/20)** and **90.0% accuracy (18/20)** at the lowest token cost (**759.8 avg tokens** vs. 771.2 in B and 852.4 in always-on D).
+* **Remaining 11-table failures:**
+  * **Q9 (`wrong_result` — fan-out join):** `diagnose_column_error` fixed `T2.Total -> T1.Total` so it now executes, but it kept `JOIN InvoiceLine AS T2 ON T1.InvoiceId = T2.InvoiceId`, duplicating rows and inflating `SUM(T1.Total)`.
+  * **Q17 (`execution_error`):** Still loops on `JOIN Invoice i ON al.AlbumId = i.AlbumId` (`no such column: i.AlbumId`).
+
+### 39-Table Distractor Pool (`k=5` vs. `k=8`)
+* **Why `k=5` dropped to 70%:**
+  * **Retrieval misses (`search_missed_table: 2`):** Distractors (`sakila_*`, `nw_*`) crowded out `Invoice` on **Q15** (model hallucinated `JOIN Orders o`) and `InvoiceLine` on **Q19** (model computed `SUM(t.UnitPrice)` from `Track`). **Q16** also missed `Genre` in retrieval though the model still solved it.
+  * **Cross-DB wrong joins (`wrong_result: 3`):** On single-table queries where Chinook tables were already retrieved, distractor tables in the prompt pulled the model into empty cross-DB joins: **Q3** (`Customer JOIN sakila_country` -> `0` instead of `5`), **Q7** (`Customer JOIN nw_customers` -> `[]`), and **Q8** (`Invoice JOIN nw_customers` -> `[]`).
+* **Why `k=8` jumped to 85% (+15%):**
+  * Restored **20/20 (100%)** search recall (`search_missed_table: 0`), recovering **Q15** and **Q19** and lifting Hard from **3/6 (50%) → 5/6 (83.33%)**.
+  * Avg prompt tokens rose from `622.2 -> 798.8` (`+176.6` vs. `k=5`, only `+39.0` more than the 11-table run's `759.8`).
+
+---
+
+## 4. Queued for Day 5
+1. **Prevent cross-DB joins in the 39-table pool:** Filter `expanded_tables` to a single schema family (Chinook vs. `nw_*` vs. `sakila_*`) before building `schema_text` so distractors don't tempt the 3B model into empty joins.
+2. **Fix Q17's multi-hop join loop:** Break the repeated `i.AlbumId` error across repair retries.
+3. **Address Q9's fan-out join (11-table):** Prevent unnecessary `JOIN InvoiceLine` when querying `Invoice.Total`.
+

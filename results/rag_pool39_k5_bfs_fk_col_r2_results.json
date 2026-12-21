@@ -1,0 +1,1947 @@
+{
+    "experiment": "rag_pool39_k5_bfs_fk_col_r2",
+    "settings": {
+        "model_name": "qwen-coder",
+        "mode": "rag",
+        "pool": "39",
+        "k": "5",
+        "use_bfs": "True",
+        "use_fk_hints": "True",
+        "use_col_check": "True",
+        "max_retries": "2",
+        "db_path": "C:\\Users\\monii\\OneDrive\\Documents\\GitHub\\text2sql-agent\\data\\chinook_distractors_40.db"
+    },
+    "total_questions": 20,
+    "executed_successfully": 18,
+    "execution_rate": 90.0,
+    "correct_answers": 14,
+    "accuracy": 70.0,
+    "search_found_all_needed_tables": 17,
+    "average_tables_sent": 5.4,
+    "average_prompt_tokens": 622.2,
+    "average_prompt_chars": 2247.4,
+    "failure_counts": {
+        "wrong_result": 3,
+        "search_missed_table": 2,
+        "execution_error": 1
+    },
+    "difficulty_scores": {
+        "easy": {
+            "correct": 5,
+            "total": 6,
+            "accuracy": 83.33
+        },
+        "medium": {
+            "correct": 6,
+            "total": 8,
+            "accuracy": 75.0
+        },
+        "hard": {
+            "correct": 3,
+            "total": 6,
+            "accuracy": 50.0
+        }
+    },
+    "results": [
+        {
+            "id": 1,
+            "question": "How many customers are there in total?",
+            "difficulty": "easy",
+            "gold_sql": "SELECT COUNT(*) FROM Customer;",
+            "retrieved_tables": [
+                "Customer",
+                "nw_customer_demographics",
+                "nw_customers",
+                "sakila_customer",
+                "Invoice"
+            ],
+            "expanded_tables": [
+                "Customer",
+                "Invoice",
+                "nw_customer_demographics",
+                "nw_customers",
+                "sakila_customer"
+            ],
+            "needed_tables": [
+                "customer"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT COUNT(*) FROM Customer;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 9.697,
+            "prompt_tokens": 515,
+            "prompt_chars": 1827,
+            "generated_rows": [
+                [
+                    59
+                ]
+            ],
+            "gold_rows": [
+                [
+                    59
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 2,
+            "question": "List the names of all music genres.",
+            "difficulty": "easy",
+            "gold_sql": "SELECT Name FROM Genre;",
+            "retrieved_tables": [
+                "Genre",
+                "Artists",
+                "Playlist",
+                "Album",
+                "sakila_category"
+            ],
+            "expanded_tables": [
+                "Album",
+                "Artists",
+                "Genre",
+                "Playlist",
+                "PlaylistTrack",
+                "Track",
+                "sakila_category"
+            ],
+            "needed_tables": [
+                "genre"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT Name FROM Genre",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.23,
+            "prompt_tokens": 428,
+            "prompt_chars": 1549,
+            "generated_rows": [
+                [
+                    "Rock"
+                ],
+                [
+                    "Jazz"
+                ],
+                [
+                    "Metal"
+                ],
+                [
+                    "Alternative & Punk"
+                ],
+                [
+                    "Rock And Roll"
+                ],
+                [
+                    "Blues"
+                ],
+                [
+                    "Latin"
+                ],
+                [
+                    "Reggae"
+                ],
+                [
+                    "Pop"
+                ],
+                [
+                    "Soundtrack"
+                ],
+                [
+                    "Bossa Nova"
+                ],
+                [
+                    "Easy Listening"
+                ],
+                [
+                    "Heavy Metal"
+                ],
+                [
+                    "R&B/Soul"
+                ],
+                [
+                    "Electronica/Dance"
+                ],
+                [
+                    "World"
+                ],
+                [
+                    "Hip Hop/Rap"
+                ],
+                [
+                    "Science Fiction"
+                ],
+                [
+                    "TV Shows"
+                ],
+                [
+                    "Sci Fi & Fantasy"
+                ],
+                [
+                    "Drama"
+                ],
+                [
+                    "Comedy"
+                ],
+                [
+                    "Alternative"
+                ],
+                [
+                    "Classical"
+                ],
+                [
+                    "Opera"
+                ]
+            ],
+            "gold_rows": [
+                [
+                    "Rock"
+                ],
+                [
+                    "Jazz"
+                ],
+                [
+                    "Metal"
+                ],
+                [
+                    "Alternative & Punk"
+                ],
+                [
+                    "Rock And Roll"
+                ],
+                [
+                    "Blues"
+                ],
+                [
+                    "Latin"
+                ],
+                [
+                    "Reggae"
+                ],
+                [
+                    "Pop"
+                ],
+                [
+                    "Soundtrack"
+                ],
+                [
+                    "Bossa Nova"
+                ],
+                [
+                    "Easy Listening"
+                ],
+                [
+                    "Heavy Metal"
+                ],
+                [
+                    "R&B/Soul"
+                ],
+                [
+                    "Electronica/Dance"
+                ],
+                [
+                    "World"
+                ],
+                [
+                    "Hip Hop/Rap"
+                ],
+                [
+                    "Science Fiction"
+                ],
+                [
+                    "TV Shows"
+                ],
+                [
+                    "Sci Fi & Fantasy"
+                ],
+                [
+                    "Drama"
+                ],
+                [
+                    "Comedy"
+                ],
+                [
+                    "Alternative"
+                ],
+                [
+                    "Classical"
+                ],
+                [
+                    "Opera"
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 3,
+            "question": "How many customers are from Brazil?",
+            "difficulty": "easy",
+            "gold_sql": "SELECT COUNT(*) FROM Customer WHERE Country = 'Brazil';",
+            "retrieved_tables": [
+                "Customer",
+                "nw_customers",
+                "nw_customer_demographics",
+                "sakila_country",
+                "sakila_customer"
+            ],
+            "expanded_tables": [
+                "Customer",
+                "nw_customer_demographics",
+                "nw_customers",
+                "sakila_country",
+                "sakila_customer"
+            ],
+            "needed_tables": [
+                "customer"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT COUNT(*) AS customer_count\nFROM Customer\nJOIN sakila_country ON Customer.Country = sakila_country.country\nWHERE sakila_country.country = 'Brazil';",
+            "execution_success": true,
+            "result_correct": false,
+            "attempts": 1,
+            "generation_time_seconds": 0.503,
+            "prompt_tokens": 435,
+            "prompt_chars": 1561,
+            "generated_rows": [
+                [
+                    0
+                ]
+            ],
+            "gold_rows": [
+                [
+                    5
+                ]
+            ],
+            "failure_type": "wrong_result",
+            "error": null
+        },
+        {
+            "id": 4,
+            "question": "How many tracks are longer than 5 minutes? (Track length is stored in milliseconds, and 5 minutes is 300,000.)",
+            "difficulty": "easy",
+            "gold_sql": "SELECT COUNT(*) FROM Track WHERE Milliseconds > 300000;",
+            "retrieved_tables": [
+                "Track",
+                "InvoiceLine",
+                "PlaylistTrack",
+                "sakila_film",
+                "Playlist"
+            ],
+            "expanded_tables": [
+                "InvoiceLine",
+                "Playlist",
+                "PlaylistTrack",
+                "Track",
+                "sakila_film"
+            ],
+            "needed_tables": [
+                "track"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT COUNT(*) AS track_count\nFROM Track\nWHERE Milliseconds > 300000;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.433,
+            "prompt_tokens": 498,
+            "prompt_chars": 1856,
+            "generated_rows": [
+                [
+                    1069
+                ]
+            ],
+            "gold_rows": [
+                [
+                    1069
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 5,
+            "question": "List the first and last names of all employees whose title is 'Sales Support Agent'.",
+            "difficulty": "easy",
+            "gold_sql": "SELECT FirstName, LastName FROM Employee WHERE Title = 'Sales Support Agent';",
+            "retrieved_tables": [
+                "Employee",
+                "nw_employees",
+                "sakila_staff",
+                "Customer",
+                "nw_employee_territories"
+            ],
+            "expanded_tables": [
+                "Customer",
+                "Employee",
+                "nw_employee_territories",
+                "nw_employees",
+                "sakila_staff"
+            ],
+            "needed_tables": [
+                "employee"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT FirstName, LastName FROM Employee WHERE Title = 'Sales Support Agent';",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.362,
+            "prompt_tokens": 616,
+            "prompt_chars": 2179,
+            "generated_rows": [
+                [
+                    "Jane",
+                    "Peacock"
+                ],
+                [
+                    "Margaret",
+                    "Park"
+                ],
+                [
+                    "Steve",
+                    "Johnson"
+                ]
+            ],
+            "gold_rows": [
+                [
+                    "Jane",
+                    "Peacock"
+                ],
+                [
+                    "Margaret",
+                    "Park"
+                ],
+                [
+                    "Steve",
+                    "Johnson"
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 6,
+            "question": "How many albums are there in total?",
+            "difficulty": "easy",
+            "gold_sql": "SELECT COUNT(*) FROM Album;",
+            "retrieved_tables": [
+                "Album",
+                "Artists",
+                "Track",
+                "InvoiceLine",
+                "sakila_inventory"
+            ],
+            "expanded_tables": [
+                "Album",
+                "Artists",
+                "InvoiceLine",
+                "Track",
+                "sakila_inventory"
+            ],
+            "needed_tables": [
+                "album"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT COUNT(*) FROM Album;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.235,
+            "prompt_tokens": 447,
+            "prompt_chars": 1640,
+            "generated_rows": [
+                [
+                    347
+                ]
+            ],
+            "gold_rows": [
+                [
+                    347
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 7,
+            "question": "How many customers are there in each country? Show the country and the count, sorted by count (highest first), then by country name.",
+            "difficulty": "medium",
+            "gold_sql": "SELECT Country, COUNT(CustomerId) AS customer_count FROM Customer GROUP BY Country ORDER BY customer_count DESC, Country;",
+            "retrieved_tables": [
+                "sakila_country",
+                "Customer",
+                "nw_customers",
+                "Invoice",
+                "sakila_city"
+            ],
+            "expanded_tables": [
+                "Customer",
+                "Invoice",
+                "nw_customers",
+                "sakila_city",
+                "sakila_country"
+            ],
+            "needed_tables": [
+                "customer"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT c.Country, COUNT(*) AS CustomerCount\nFROM Customer c\nJOIN nw_customers nc ON c.CustomerId = nc.CustomerID\nGROUP BY c.Country\nORDER BY CustomerCount DESC, c.Country;",
+            "execution_success": true,
+            "result_correct": false,
+            "attempts": 1,
+            "generation_time_seconds": 0.652,
+            "prompt_tokens": 497,
+            "prompt_chars": 1759,
+            "generated_rows": [],
+            "gold_rows": [
+                [
+                    "USA",
+                    13
+                ],
+                [
+                    "Canada",
+                    8
+                ],
+                [
+                    "Brazil",
+                    5
+                ],
+                [
+                    "France",
+                    5
+                ],
+                [
+                    "Germany",
+                    4
+                ],
+                [
+                    "United Kingdom",
+                    3
+                ],
+                [
+                    "Czech Republic",
+                    2
+                ],
+                [
+                    "India",
+                    2
+                ],
+                [
+                    "Portugal",
+                    2
+                ],
+                [
+                    "Argentina",
+                    1
+                ],
+                [
+                    "Australia",
+                    1
+                ],
+                [
+                    "Austria",
+                    1
+                ],
+                [
+                    "Belgium",
+                    1
+                ],
+                [
+                    "Chile",
+                    1
+                ],
+                [
+                    "Denmark",
+                    1
+                ],
+                [
+                    "Finland",
+                    1
+                ],
+                [
+                    "Hungary",
+                    1
+                ],
+                [
+                    "Ireland",
+                    1
+                ],
+                [
+                    "Italy",
+                    1
+                ],
+                [
+                    "Netherlands",
+                    1
+                ],
+                [
+                    "Norway",
+                    1
+                ],
+                [
+                    "Poland",
+                    1
+                ],
+                [
+                    "Spain",
+                    1
+                ],
+                [
+                    "Sweden",
+                    1
+                ]
+            ],
+            "failure_type": "wrong_result",
+            "error": null
+        },
+        {
+            "id": 8,
+            "question": "What is the total sales amount for each billing country, sorted from highest to lowest, then by country name?",
+            "difficulty": "medium",
+            "gold_sql": "SELECT BillingCountry, SUM(Total) AS total_sales FROM Invoice GROUP BY BillingCountry ORDER BY total_sales DESC, BillingCountry;",
+            "retrieved_tables": [
+                "Invoice",
+                "sakila_country",
+                "nw_order_details",
+                "nw_regions",
+                "nw_customers"
+            ],
+            "expanded_tables": [
+                "Invoice",
+                "nw_customers",
+                "nw_order_details",
+                "nw_regions",
+                "sakila_country"
+            ],
+            "needed_tables": [
+                "invoice"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT \n    c.Country,\n    SUM(i.Total) AS TotalSales\nFROM \n    Invoice i\nJOIN \n    nw_customers c ON i.CustomerId = c.CustomerID\nGROUP BY \n    c.Country\nORDER BY \n    TotalSales DESC, c.Country;",
+            "execution_success": true,
+            "result_correct": false,
+            "attempts": 1,
+            "generation_time_seconds": 0.8,
+            "prompt_tokens": 401,
+            "prompt_chars": 1506,
+            "generated_rows": [],
+            "gold_rows": [
+                [
+                    "USA",
+                    523.06
+                ],
+                [
+                    "Canada",
+                    303.96
+                ],
+                [
+                    "France",
+                    195.1
+                ],
+                [
+                    "Brazil",
+                    190.1
+                ],
+                [
+                    "Germany",
+                    156.48
+                ],
+                [
+                    "United Kingdom",
+                    112.86
+                ],
+                [
+                    "Czech Republic",
+                    90.24
+                ],
+                [
+                    "Portugal",
+                    77.24
+                ],
+                [
+                    "India",
+                    75.26
+                ],
+                [
+                    "Chile",
+                    46.62
+                ],
+                [
+                    "Hungary",
+                    45.62
+                ],
+                [
+                    "Ireland",
+                    45.62
+                ],
+                [
+                    "Austria",
+                    42.62
+                ],
+                [
+                    "Finland",
+                    41.62
+                ],
+                [
+                    "Netherlands",
+                    40.62
+                ],
+                [
+                    "Norway",
+                    39.62
+                ],
+                [
+                    "Sweden",
+                    38.62
+                ],
+                [
+                    "Argentina",
+                    37.62
+                ],
+                [
+                    "Australia",
+                    37.62
+                ],
+                [
+                    "Belgium",
+                    37.62
+                ],
+                [
+                    "Denmark",
+                    37.62
+                ],
+                [
+                    "Italy",
+                    37.62
+                ],
+                [
+                    "Poland",
+                    37.62
+                ],
+                [
+                    "Spain",
+                    37.62
+                ]
+            ],
+            "failure_type": "wrong_result",
+            "error": null
+        },
+        {
+            "id": 9,
+            "question": "What is the total of all invoices in the year 2010?",
+            "difficulty": "medium",
+            "gold_sql": "SELECT SUM(Total) AS total_sales FROM Invoice WHERE InvoiceDate >= '2010-01-01' AND InvoiceDate < '2011-01-01';",
+            "retrieved_tables": [
+                "Invoice",
+                "InvoiceLine",
+                "sakila_payment",
+                "nw_order_details",
+                "nw_orders"
+            ],
+            "expanded_tables": [
+                "Invoice",
+                "InvoiceLine",
+                "nw_order_details",
+                "nw_orders",
+                "sakila_payment"
+            ],
+            "needed_tables": [
+                "invoice"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT SUM(T1.Total) AS TotalInvoices\nFROM Invoice AS T1\nWHERE strftime('%Y', T1.InvoiceDate) = '2010';",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.577,
+            "prompt_tokens": 557,
+            "prompt_chars": 2100,
+            "generated_rows": [
+                [
+                    481.45
+                ]
+            ],
+            "gold_rows": [
+                [
+                    481.45
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 10,
+            "question": "How many tracks belong to each genre? Show the genre name and the count, sorted by count (highest first), then by genre name.",
+            "difficulty": "medium",
+            "gold_sql": "SELECT g.Name, COUNT(t.TrackId) AS track_count FROM Genre g JOIN Track t ON t.GenreId = g.GenreId GROUP BY g.GenreId, g.Name ORDER BY track_count DESC, g.Name;",
+            "retrieved_tables": [
+                "Genre",
+                "Track",
+                "Album",
+                "Playlist",
+                "Artists"
+            ],
+            "expanded_tables": [
+                "Album",
+                "Artists",
+                "Genre",
+                "Playlist",
+                "PlaylistTrack",
+                "Track"
+            ],
+            "needed_tables": [
+                "genre",
+                "track"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT g.Name, COUNT(t.TrackId) AS TrackCount\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nGROUP BY g.Name\nORDER BY TrackCount DESC, g.Name;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.677,
+            "prompt_tokens": 431,
+            "prompt_chars": 1577,
+            "generated_rows": [
+                [
+                    "Rock",
+                    1297
+                ],
+                [
+                    "Latin",
+                    579
+                ],
+                [
+                    "Metal",
+                    374
+                ],
+                [
+                    "Alternative & Punk",
+                    332
+                ],
+                [
+                    "Jazz",
+                    130
+                ],
+                [
+                    "TV Shows",
+                    93
+                ],
+                [
+                    "Blues",
+                    81
+                ],
+                [
+                    "Classical",
+                    74
+                ],
+                [
+                    "Drama",
+                    64
+                ],
+                [
+                    "R&B/Soul",
+                    61
+                ],
+                [
+                    "Reggae",
+                    58
+                ],
+                [
+                    "Pop",
+                    48
+                ],
+                [
+                    "Soundtrack",
+                    43
+                ],
+                [
+                    "Alternative",
+                    40
+                ],
+                [
+                    "Hip Hop/Rap",
+                    35
+                ],
+                [
+                    "Electronica/Dance",
+                    30
+                ],
+                [
+                    "Heavy Metal",
+                    28
+                ],
+                [
+                    "World",
+                    28
+                ],
+                [
+                    "Sci Fi & Fantasy",
+                    26
+                ],
+                [
+                    "Easy Listening",
+                    24
+                ],
+                [
+                    "Comedy",
+                    17
+                ],
+                [
+                    "Bossa Nova",
+                    15
+                ],
+                [
+                    "Science Fiction",
+                    13
+                ],
+                [
+                    "Rock And Roll",
+                    12
+                ],
+                [
+                    "Opera",
+                    1
+                ]
+            ],
+            "gold_rows": [
+                [
+                    "Rock",
+                    1297
+                ],
+                [
+                    "Latin",
+                    579
+                ],
+                [
+                    "Metal",
+                    374
+                ],
+                [
+                    "Alternative & Punk",
+                    332
+                ],
+                [
+                    "Jazz",
+                    130
+                ],
+                [
+                    "TV Shows",
+                    93
+                ],
+                [
+                    "Blues",
+                    81
+                ],
+                [
+                    "Classical",
+                    74
+                ],
+                [
+                    "Drama",
+                    64
+                ],
+                [
+                    "R&B/Soul",
+                    61
+                ],
+                [
+                    "Reggae",
+                    58
+                ],
+                [
+                    "Pop",
+                    48
+                ],
+                [
+                    "Soundtrack",
+                    43
+                ],
+                [
+                    "Alternative",
+                    40
+                ],
+                [
+                    "Hip Hop/Rap",
+                    35
+                ],
+                [
+                    "Electronica/Dance",
+                    30
+                ],
+                [
+                    "Heavy Metal",
+                    28
+                ],
+                [
+                    "World",
+                    28
+                ],
+                [
+                    "Sci Fi & Fantasy",
+                    26
+                ],
+                [
+                    "Easy Listening",
+                    24
+                ],
+                [
+                    "Comedy",
+                    17
+                ],
+                [
+                    "Bossa Nova",
+                    15
+                ],
+                [
+                    "Science Fiction",
+                    13
+                ],
+                [
+                    "Rock And Roll",
+                    12
+                ],
+                [
+                    "Opera",
+                    1
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 11,
+            "question": "What are the names and lengths (in milliseconds) of the 5 longest tracks? If lengths tie, sort by name.",
+            "difficulty": "medium",
+            "gold_sql": "SELECT Name, Milliseconds FROM Track ORDER BY Milliseconds DESC, Name LIMIT 5;",
+            "retrieved_tables": [
+                "Track",
+                "PlaylistTrack",
+                "Playlist",
+                "Genre",
+                "Album"
+            ],
+            "expanded_tables": [
+                "Album",
+                "Genre",
+                "Playlist",
+                "PlaylistTrack",
+                "Track"
+            ],
+            "needed_tables": [
+                "track"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT T.Name, T.Milliseconds\nFROM Track AS T\nORDER BY T.Milliseconds DESC\nLIMIT 5;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.422,
+            "prompt_tokens": 408,
+            "prompt_chars": 1495,
+            "generated_rows": [
+                [
+                    "Occupation / Precipice",
+                    5286953
+                ],
+                [
+                    "Through a Looking Glass",
+                    5088838
+                ],
+                [
+                    "Greetings from Earth, Pt. 1",
+                    2960293
+                ],
+                [
+                    "The Man With Nine Lives",
+                    2956998
+                ],
+                [
+                    "Battlestar Galactica, Pt. 2",
+                    2956081
+                ]
+            ],
+            "gold_rows": [
+                [
+                    "Occupation / Precipice",
+                    5286953
+                ],
+                [
+                    "Through a Looking Glass",
+                    5088838
+                ],
+                [
+                    "Greetings from Earth, Pt. 1",
+                    2960293
+                ],
+                [
+                    "The Man With Nine Lives",
+                    2956998
+                ],
+                [
+                    "Battlestar Galactica, Pt. 2",
+                    2956081
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 12,
+            "question": "Which artist has the most albums? Show the artist name and the number of albums.",
+            "difficulty": "medium",
+            "gold_sql": "SELECT ar.Name, COUNT(al.AlbumId) AS album_count FROM Artists ar JOIN Album al ON al.ArtistId = ar.ArtistId GROUP BY ar.ArtistId, ar.Name ORDER BY album_count DESC, ar.Name LIMIT 1;",
+            "retrieved_tables": [
+                "Album",
+                "Artists",
+                "Track",
+                "Genre",
+                "Playlist"
+            ],
+            "expanded_tables": [
+                "Album",
+                "Artists",
+                "Genre",
+                "Playlist",
+                "PlaylistTrack",
+                "Track"
+            ],
+            "needed_tables": [
+                "album",
+                "artists"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT ar.Name, COUNT(*) AS NumberOfAlbums\nFROM Album a\nJOIN Artists ar ON a.ArtistId = ar.ArtistId\nGROUP BY ar.ArtistId\nORDER BY NumberOfAlbums DESC\nLIMIT 1;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 2,
+            "generation_time_seconds": 1.459,
+            "prompt_tokens": 989,
+            "prompt_chars": 3596,
+            "generated_rows": [
+                [
+                    "Iron Maiden",
+                    21
+                ]
+            ],
+            "gold_rows": [
+                [
+                    "Iron Maiden",
+                    21
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 13,
+            "question": "What is the average invoice total?",
+            "difficulty": "medium",
+            "gold_sql": "SELECT AVG(Total) AS average_invoice FROM Invoice;",
+            "retrieved_tables": [
+                "Invoice",
+                "InvoiceLine",
+                "nw_order_details",
+                "sakila_payment",
+                "nw_products"
+            ],
+            "expanded_tables": [
+                "Invoice",
+                "InvoiceLine",
+                "nw_order_details",
+                "nw_products",
+                "sakila_payment"
+            ],
+            "needed_tables": [
+                "invoice"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT AVG(Total) AS AverageInvoiceTotal\nFROM Invoice;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.299,
+            "prompt_tokens": 535,
+            "prompt_chars": 2043,
+            "generated_rows": [
+                [
+                    5.651941747572815
+                ]
+            ],
+            "gold_rows": [
+                [
+                    5.651941747572815
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 14,
+            "question": "List the first name, last name and country of all customers whose email ends with @gmail.com.",
+            "difficulty": "medium",
+            "gold_sql": "SELECT FirstName, LastName, Country FROM Customer WHERE Email LIKE '%@gmail.com';",
+            "retrieved_tables": [
+                "Customer",
+                "nw_customers",
+                "nw_employees",
+                "Employee",
+                "nw_suppliers"
+            ],
+            "expanded_tables": [
+                "Customer",
+                "Employee",
+                "nw_customers",
+                "nw_employees",
+                "nw_suppliers"
+            ],
+            "needed_tables": [
+                "customer"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT c.FirstName, c.LastName, c.Country\nFROM Customer c\nWHERE c.Email LIKE '%@gmail.com';",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.427,
+            "prompt_tokens": 556,
+            "prompt_chars": 1902,
+            "generated_rows": [
+                [
+                    "Fran\u00e7ois",
+                    "Tremblay",
+                    "Canada"
+                ],
+                [
+                    "Helena",
+                    "Hol\u00fd",
+                    "Czech Republic"
+                ],
+                [
+                    "Heather",
+                    "Leacock",
+                    "USA"
+                ],
+                [
+                    "Frank",
+                    "Ralston",
+                    "USA"
+                ],
+                [
+                    "Julia",
+                    "Barnett",
+                    "USA"
+                ],
+                [
+                    "Martha",
+                    "Silk",
+                    "Canada"
+                ],
+                [
+                    "Dominique",
+                    "Lefebvre",
+                    "France"
+                ],
+                [
+                    "Phil",
+                    "Hughes",
+                    "United Kingdom"
+                ]
+            ],
+            "gold_rows": [
+                [
+                    "Fran\u00e7ois",
+                    "Tremblay",
+                    "Canada"
+                ],
+                [
+                    "Helena",
+                    "Hol\u00fd",
+                    "Czech Republic"
+                ],
+                [
+                    "Heather",
+                    "Leacock",
+                    "USA"
+                ],
+                [
+                    "Frank",
+                    "Ralston",
+                    "USA"
+                ],
+                [
+                    "Julia",
+                    "Barnett",
+                    "USA"
+                ],
+                [
+                    "Martha",
+                    "Silk",
+                    "Canada"
+                ],
+                [
+                    "Dominique",
+                    "Lefebvre",
+                    "France"
+                ],
+                [
+                    "Phil",
+                    "Hughes",
+                    "United Kingdom"
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 15,
+            "question": "Who are the top 3 customers by total amount spent? Show first name, last name and total spent.",
+            "difficulty": "hard",
+            "gold_sql": "SELECT c.FirstName, c.LastName, SUM(i.Total) AS total_spent FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId GROUP BY c.CustomerId, c.FirstName, c.LastName ORDER BY total_spent DESC, c.LastName, c.FirstName LIMIT 3;",
+            "retrieved_tables": [
+                "Customer",
+                "sakila_customer",
+                "nw_customers",
+                "nw_employees",
+                "sakila_staff"
+            ],
+            "expanded_tables": [
+                "Customer",
+                "nw_customers",
+                "nw_employees",
+                "sakila_customer",
+                "sakila_staff"
+            ],
+            "needed_tables": [
+                "customer",
+                "invoice"
+            ],
+            "search_complete": false,
+            "generated_sql": "SELECT c.FirstName, c.LastName, SUM(o.Total) AS TotalSpent\nFROM Customer c\nJOIN Orders o ON c.CustomerId = o.CustomerId\nGROUP BY c.CustomerId\nORDER BY TotalSpent DESC\nLIMIT 3;",
+            "execution_success": false,
+            "result_correct": false,
+            "attempts": 1,
+            "generation_time_seconds": 0.724,
+            "prompt_tokens": 537,
+            "prompt_chars": 1956,
+            "generated_rows": null,
+            "gold_rows": [
+                [
+                    "Helena",
+                    "Hol\u00fd",
+                    49.62
+                ],
+                [
+                    "Richard",
+                    "Cunningham",
+                    47.62
+                ],
+                [
+                    "Luis",
+                    "Rojas",
+                    46.62
+                ]
+            ],
+            "failure_type": "search_missed_table",
+            "error": "Unknown table(s): orders"
+        },
+        {
+            "id": 16,
+            "question": "What are the names of all customers who have bought at least one track from the 'Jazz' genre? Show each customer only once.",
+            "difficulty": "hard",
+            "gold_sql": "SELECT c.FirstName, c.LastName FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId JOIN InvoiceLine il ON il.InvoiceId = i.InvoiceId JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId WHERE g.Name = 'Jazz' GROUP BY c.CustomerId, c.FirstName, c.LastName;",
+            "retrieved_tables": [
+                "Customer",
+                "InvoiceLine",
+                "Track",
+                "nw_customers",
+                "nw_customer_demographics"
+            ],
+            "expanded_tables": [
+                "Customer",
+                "Invoice",
+                "InvoiceLine",
+                "Track",
+                "nw_customer_demographics",
+                "nw_customers"
+            ],
+            "needed_tables": [
+                "customer",
+                "genre",
+                "invoice",
+                "invoiceline",
+                "track"
+            ],
+            "search_complete": false,
+            "generated_sql": "SELECT DISTINCT c.FirstName, c.LastName\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nJOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId\nJOIN Track t ON il.TrackId = t.TrackId\nJOIN Genre g ON t.GenreId = g.GenreId\nWHERE g.Name = 'Jazz'\nGROUP BY c.CustomerId;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 1.099,
+            "prompt_tokens": 635,
+            "prompt_chars": 2244,
+            "generated_rows": [
+                [
+                    "Fran\u00e7ois",
+                    "Tremblay"
+                ],
+                [
+                    "Franti\u0161ek",
+                    "Wichterlov\u00e1"
+                ],
+                [
+                    "Astrid",
+                    "Gruber"
+                ],
+                [
+                    "Mark",
+                    "Philips"
+                ],
+                [
+                    "Frank",
+                    "Harris"
+                ],
+                [
+                    "Jack",
+                    "Smith"
+                ],
+                [
+                    "Michelle",
+                    "Brooks"
+                ],
+                [
+                    "Tim",
+                    "Goyer"
+                ],
+                [
+                    "Dan",
+                    "Miller"
+                ],
+                [
+                    "Kathy",
+                    "Chase"
+                ],
+                [
+                    "Heather",
+                    "Leacock"
+                ],
+                [
+                    "John",
+                    "Gordon"
+                ],
+                [
+                    "Edward",
+                    "Francis"
+                ],
+                [
+                    "Martha",
+                    "Silk"
+                ],
+                [
+                    "Aaron",
+                    "Mitchell"
+                ],
+                [
+                    "Madalena",
+                    "Sampaio"
+                ],
+                [
+                    "Fynn",
+                    "Zimmermann"
+                ],
+                [
+                    "Niklas",
+                    "Schr\u00f6der"
+                ],
+                [
+                    "Camille",
+                    "Bernard"
+                ],
+                [
+                    "Dominique",
+                    "Lefebvre"
+                ],
+                [
+                    "Wyatt",
+                    "Girard"
+                ],
+                [
+                    "Isabelle",
+                    "Mercier"
+                ],
+                [
+                    "Terhi",
+                    "H\u00e4m\u00e4l\u00e4inen"
+                ],
+                [
+                    "Hugh",
+                    "O'Reilly"
+                ],
+                [
+                    "Stanis\u0142aw",
+                    "W\u00f3jcik"
+                ],
+                [
+                    "Enrique",
+                    "Mu\u00f1oz"
+                ],
+                [
+                    "Joakim",
+                    "Johansson"
+                ],
+                [
+                    "Phil",
+                    "Hughes"
+                ],
+                [
+                    "Steve",
+                    "Murray"
+                ],
+                [
+                    "Diego",
+                    "Guti\u00e9rrez"
+                ],
+                [
+                    "Manoj",
+                    "Pareek"
+                ],
+                [
+                    "Puja",
+                    "Srivastava"
+                ]
+            ],
+            "gold_rows": [
+                [
+                    "Fran\u00e7ois",
+                    "Tremblay"
+                ],
+                [
+                    "Franti\u0161ek",
+                    "Wichterlov\u00e1"
+                ],
+                [
+                    "Astrid",
+                    "Gruber"
+                ],
+                [
+                    "Mark",
+                    "Philips"
+                ],
+                [
+                    "Frank",
+                    "Harris"
+                ],
+                [
+                    "Jack",
+                    "Smith"
+                ],
+                [
+                    "Michelle",
+                    "Brooks"
+                ],
+                [
+                    "Tim",
+                    "Goyer"
+                ],
+                [
+                    "Dan",
+                    "Miller"
+                ],
+                [
+                    "Kathy",
+                    "Chase"
+                ],
+                [
+                    "Heather",
+                    "Leacock"
+                ],
+                [
+                    "John",
+                    "Gordon"
+                ],
+                [
+                    "Edward",
+                    "Francis"
+                ],
+                [
+                    "Martha",
+                    "Silk"
+                ],
+                [
+                    "Aaron",
+                    "Mitchell"
+                ],
+                [
+                    "Madalena",
+                    "Sampaio"
+                ],
+                [
+                    "Fynn",
+                    "Zimmermann"
+                ],
+                [
+                    "Niklas",
+                    "Schr\u00f6der"
+                ],
+                [
+                    "Camille",
+                    "Bernard"
+                ],
+                [
+                    "Dominique",
+                    "Lefebvre"
+                ],
+                [
+                    "Wyatt",
+                    "Girard"
+                ],
+                [
+                    "Isabelle",
+                    "Mercier"
+                ],
+                [
+                    "Terhi",
+                    "H\u00e4m\u00e4l\u00e4inen"
+                ],
+                [
+                    "Hugh",
+                    "O'Reilly"
+                ],
+                [
+                    "Stanis\u0142aw",
+                    "W\u00f3jcik"
+                ],
+                [
+                    "Enrique",
+                    "Mu\u00f1oz"
+                ],
+                [
+                    "Joakim",
+                    "Johansson"
+                ],
+                [
+                    "Phil",
+                    "Hughes"
+                ],
+                [
+                    "Steve",
+                    "Murray"
+                ],
+                [
+                    "Diego",
+                    "Guti\u00e9rrez"
+                ],
+                [
+                    "Manoj",
+                    "Pareek"
+                ],
+                [
+                    "Puja",
+                    "Srivastava"
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 17,
+            "question": "Who are the top 3 artists by total revenue? Revenue is the sum of unit price \u00d7 quantity from the invoice lines. Show the artist name and revenue.",
+            "difficulty": "hard",
+            "gold_sql": "SELECT ar.Name, SUM(il.UnitPrice * il.Quantity) AS revenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Album al ON al.AlbumId = t.AlbumId JOIN Artists ar ON ar.ArtistId = al.ArtistId GROUP BY ar.ArtistId, ar.Name ORDER BY revenue DESC, ar.Name LIMIT 3;",
+            "retrieved_tables": [
+                "Artists",
+                "InvoiceLine",
+                "Album",
+                "Customer",
+                "Track"
+            ],
+            "expanded_tables": [
+                "Album",
+                "Artists",
+                "Customer",
+                "Invoice",
+                "InvoiceLine",
+                "Track"
+            ],
+            "needed_tables": [
+                "album",
+                "artists",
+                "invoiceline",
+                "track"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT a.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Artists a\nJOIN Album al ON a.ArtistId = al.ArtistId\nJOIN Invoice i ON al.AlbumId = i.AlbumId\nJOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId\nGROUP BY a.ArtistId\nORDER BY Revenue DESC\nLIMIT 3;",
+            "execution_success": false,
+            "result_correct": false,
+            "attempts": 3,
+            "generation_time_seconds": 3.295,
+            "prompt_tokens": 2288,
+            "prompt_chars": 8051,
+            "generated_rows": null,
+            "gold_rows": [
+                [
+                    "Iron Maiden",
+                    138.6
+                ],
+                [
+                    "U2",
+                    105.92999999999999
+                ],
+                [
+                    "Metallica",
+                    90.09
+                ]
+            ],
+            "failure_type": "execution_error",
+            "error": "no such column: i.AlbumId"
+        },
+        {
+            "id": 18,
+            "question": "What was the total sales amount for each month of the year 2011? Show the month as a two-digit number (01 to 12) and the total, in month order.",
+            "difficulty": "hard",
+            "gold_sql": "SELECT strftime('%m', InvoiceDate) AS month, SUM(Total) AS total_sales FROM Invoice WHERE InvoiceDate >= '2011-01-01' AND InvoiceDate < '2012-01-01' GROUP BY month ORDER BY month;",
+            "retrieved_tables": [
+                "Invoice",
+                "sakila_payment",
+                "nw_order_details",
+                "InvoiceLine",
+                "sakila_rental"
+            ],
+            "expanded_tables": [
+                "Invoice",
+                "InvoiceLine",
+                "nw_order_details",
+                "sakila_payment",
+                "sakila_rental"
+            ],
+            "needed_tables": [
+                "invoice"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT strftime('%m', InvoiceDate) AS Month, SUM(Total) AS TotalSales\nFROM Invoice\nWHERE strftime('%Y', InvoiceDate) = '2011'\nGROUP BY Month\nORDER BY Month;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.684,
+            "prompt_tokens": 586,
+            "prompt_chars": 2225,
+            "generated_rows": [
+                [
+                    "01",
+                    37.62
+                ],
+                [
+                    "02",
+                    37.62
+                ],
+                [
+                    "03",
+                    37.62
+                ],
+                [
+                    "04",
+                    51.62
+                ],
+                [
+                    "05",
+                    42.62
+                ],
+                [
+                    "06",
+                    50.62
+                ],
+                [
+                    "07",
+                    37.62
+                ],
+                [
+                    "08",
+                    37.62
+                ],
+                [
+                    "09",
+                    37.62
+                ],
+                [
+                    "10",
+                    37.62
+                ],
+                [
+                    "11",
+                    23.76
+                ],
+                [
+                    "12",
+                    37.62
+                ]
+            ],
+            "gold_rows": [
+                [
+                    "01",
+                    37.62
+                ],
+                [
+                    "02",
+                    37.62
+                ],
+                [
+                    "03",
+                    37.62
+                ],
+                [
+                    "04",
+                    51.62
+                ],
+                [
+                    "05",
+                    42.62
+                ],
+                [
+                    "06",
+                    50.62
+                ],
+                [
+                    "07",
+                    37.62
+                ],
+                [
+                    "08",
+                    37.62
+                ],
+                [
+                    "09",
+                    37.62
+                ],
+                [
+                    "10",
+                    37.62
+                ],
+                [
+                    "11",
+                    23.76
+                ],
+                [
+                    "12",
+                    37.62
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        },
+        {
+            "id": 19,
+            "question": "What are the top 3 genres by total revenue? Show the genre name and revenue.",
+            "difficulty": "hard",
+            "gold_sql": "SELECT g.Name, SUM(il.UnitPrice * il.Quantity) AS revenue FROM InvoiceLine il JOIN Track t ON t.TrackId = il.TrackId JOIN Genre g ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name ORDER BY revenue DESC, g.Name LIMIT 3;",
+            "retrieved_tables": [
+                "Genre",
+                "sakila_category",
+                "Artists",
+                "nw_categories",
+                "sakila_film"
+            ],
+            "expanded_tables": [
+                "Album",
+                "Artists",
+                "Genre",
+                "Track",
+                "nw_categories",
+                "sakila_category",
+                "sakila_film"
+            ],
+            "needed_tables": [
+                "genre",
+                "invoiceline",
+                "track"
+            ],
+            "search_complete": false,
+            "generated_sql": "SELECT g.Name, SUM(t.UnitPrice) AS Revenue\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nGROUP BY g.Name\nORDER BY Revenue DESC\nLIMIT 3;",
+            "execution_success": true,
+            "result_correct": false,
+            "attempts": 1,
+            "generation_time_seconds": 0.688,
+            "prompt_tokens": 475,
+            "prompt_chars": 1745,
+            "generated_rows": [
+                [
+                    "Rock",
+                    1284.03
+                ],
+                [
+                    "Latin",
+                    573.21
+                ],
+                [
+                    "Metal",
+                    370.26
+                ]
+            ],
+            "gold_rows": [
+                [
+                    "Rock",
+                    826.65
+                ],
+                [
+                    "Latin",
+                    382.14
+                ],
+                [
+                    "Metal",
+                    261.36
+                ]
+            ],
+            "failure_type": "search_missed_table",
+            "error": null
+        },
+        {
+            "id": 20,
+            "question": "Which sales support agent (employee) is assigned to the most customers? Show their first name, last name and the number of customers.",
+            "difficulty": "hard",
+            "gold_sql": "SELECT e.FirstName, e.LastName, COUNT(c.CustomerId) AS customer_count FROM Employee e JOIN Customer c ON c.SupportRepId = e.EmployeeId GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY customer_count DESC, e.LastName, e.FirstName LIMIT 1;",
+            "retrieved_tables": [
+                "Employee",
+                "Customer",
+                "nw_employees",
+                "sakila_staff",
+                "nw_customers"
+            ],
+            "expanded_tables": [
+                "Customer",
+                "Employee",
+                "nw_customers",
+                "nw_employees",
+                "sakila_staff"
+            ],
+            "needed_tables": [
+                "customer",
+                "employee"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT e.FirstName, e.LastName, COUNT(c.CustomerId) AS NumberOfCustomers\nFROM Employee e\nJOIN Customer c ON e.EmployeeId = c.SupportRepId\nGROUP BY e.EmployeeId\nORDER BY NumberOfCustomers DESC\nLIMIT 1;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 0.707,
+            "prompt_tokens": 611,
+            "prompt_chars": 2138,
+            "generated_rows": [
+                [
+                    "Jane",
+                    "Peacock",
+                    21
+                ]
+            ],
+            "gold_rows": [
+                [
+                    "Jane",
+                    "Peacock",
+                    21
+                ]
+            ],
+            "failure_type": null,
+            "error": null
+        }
+    ]
+}

@@ -408,7 +408,7 @@ def answer_question(question, settings):
 
     start_time = time.time()
     generated_sql, prompt_tokens, prompt_chars = generate_sql(
-        question, schema_text,fk_hints=fk_hints, model_name=model_name
+        question, schema_text,fk_hints="", model_name=model_name
     )
     generation_time = time.time() - start_time
 
