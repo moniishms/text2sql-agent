@@ -19,8 +19,8 @@ RESULTS_DIR = BASE_DIR / "results"
 SETTINGS = {
     "model_name": "qwen-coder",
     "mode": "rag",
-    "pool": "39",
-    "k": 8,
+    "pool": "11",
+    "k": 5,
     "use_bfs": True,
     "use_fk_hints": True,
     "use_col_check": True,

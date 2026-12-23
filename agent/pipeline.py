@@ -214,7 +214,7 @@ def get_fk_hints(selected_tables, g=graph):
 
     return "\n".join(hints) if hints else "None"
 
-def diagnose_column_error(failed_sql, error_message, selected_tables, db_path):
+def diagnose_column_error(failed_sql, error_message, selected_tables, db_path,g=graph):
     match = re.search(
         r"no such column:\s*(?:([A-Za-z0-9_]+)\.)?([A-Za-z0-9_]+)",
         error_message,
@@ -258,6 +258,7 @@ def diagnose_column_error(failed_sql, error_message, selected_tables, db_path):
         conn.close()
 
     notes = []
+    resolved = None
     if alias_or_table:
         resolved = alias_map.get(alias_or_table.lower(), alias_or_table)
         notes.append(
@@ -267,6 +268,26 @@ def diagnose_column_error(failed_sql, error_message, selected_tables, db_path):
         notes.append(f"Column '{col_name}' exists in table(s): {', '.join(owners)}.")
     else:
         notes.append(f"Column '{col_name}' does not exist in any retrieved table.")
+    if alias_or_table and resolved in g and owners:
+        for owner in owners:
+            if owner == resolved or owner not in g:
+                continue
+            q = [(owner, [owner])]
+            seen = {owner}
+            while q:
+                curr, path = q.pop(0)
+                if curr == resolved:
+                    if len(path) > 2:
+                        notes.append(
+                            f"Do NOT join {owner} directly to {resolved}. Valid FK path: {' -> '.join(path)}."
+                        )
+                    break
+                for edge in g.get(curr, []):
+                    nxt = edge["table"]
+                    if nxt in g and nxt not in seen:
+                        seen.add(nxt)
+                        q.append((nxt, path + [nxt]))
+
 
     return "\nDIAGNOSTIC HINT:\n" + "\n".join(f"- {n}" for n in notes)
 
@@ -402,6 +423,7 @@ def answer_question(question, settings):
             expanded_tables = sorted(expand_tables(retrieved_tables, graph))
         else:
             expanded_tables = sorted(retrieved_tables)
+        expanded_tables = [t for t in expanded_tables if t in graph] or expanded_tables     
         schema_text = get_relevant_schema(expanded_tables, db_path)
 
     fk_hints = get_fk_hints(expanded_tables, graph) if use_fk_hints else ""

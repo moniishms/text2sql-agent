@@ -320,3 +320,18 @@ Always-on FK hints in `generate_sql` caused the 3B model to **over-join** on sim
 2. **Fix Q17's multi-hop join loop:** Break the repeated `i.AlbumId` error across repair retries.
 3. **Address Q9's fan-out join (11-table):** Prevent unnecessary `JOIN InvoiceLine` when querying `Invoice.Total`.
 
+# Week 3 (Day 5) — Distractor Filtering & BFS Join-Path Diagnostics
+
+**Model & Setup:** `qwen-coder` (`Qwen2.5-Coder-3B-Instruct`, Q4_K_M, temperature 0)  
+**Datasets:** 20 Chinook SQLite questions (`data/chinook_questions.json`)  
+- 11-table pool: `data/chinook.db`  
+- 39-table distractor pool: `data/chinook_distractors_40.db` (Chinook + Northwind `nw_*` + Sakila `sakila_*`)  
+**Retry Budget:** `max_retries=2` (up to 3 total attempts: 1 initial + 2 repairs)
+
+---
+
+## 1. What Changed (Day 5)
+* **Disconnected-table filter (`agent/pipeline.py`):** Added a filter right after `expanded_tables` is computed (and before `get_relevant_schema()`), dropping tables without foreign-key edges in `relations.json` (`graph`):
+  ```python
+  expanded_tables = [t for t in expanded_tables if t in graph] or expanded_tables
+

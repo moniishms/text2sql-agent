@@ -12,33 +12,30 @@
         "db_path": "C:\\Users\\monii\\OneDrive\\Documents\\GitHub\\text2sql-agent\\data\\chinook_distractors_40.db"
     },
     "total_questions": 20,
-    "executed_successfully": 19,
-    "execution_rate": 95.0,
-    "correct_answers": 17,
-    "accuracy": 85.0,
+    "executed_successfully": 20,
+    "execution_rate": 100.0,
+    "correct_answers": 20,
+    "accuracy": 100.0,
     "search_found_all_needed_tables": 20,
-    "average_tables_sent": 8.35,
-    "average_prompt_tokens": 798.8,
-    "average_prompt_chars": 2899.7,
-    "failure_counts": {
-        "wrong_result": 2,
-        "execution_error": 1
-    },
+    "average_tables_sent": 4.35,
+    "average_prompt_tokens": 563.5,
+    "average_prompt_chars": 1990.7,
+    "failure_counts": {},
     "difficulty_scores": {
         "easy": {
-            "correct": 5,
+            "correct": 6,
             "total": 6,
-            "accuracy": 83.33
+            "accuracy": 100.0
         },
         "medium": {
-            "correct": 7,
+            "correct": 8,
             "total": 8,
-            "accuracy": 87.5
+            "accuracy": 100.0
         },
         "hard": {
-            "correct": 5,
+            "correct": 6,
             "total": 6,
-            "accuracy": 83.33
+            "accuracy": 100.0
         }
     },
     "results": [
@@ -60,12 +57,7 @@
             "expanded_tables": [
                 "Customer",
                 "Employee",
-                "Invoice",
-                "nw_customer_customer_demo",
-                "nw_customer_demographics",
-                "nw_customers",
-                "nw_employees",
-                "sakila_customer"
+                "Invoice"
             ],
             "needed_tables": [
                 "customer"
@@ -75,9 +67,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.256,
-            "prompt_tokens": 748,
-            "prompt_chars": 2658,
+            "generation_time_seconds": 9.323,
+            "prompt_tokens": 531,
+            "prompt_chars": 1777,
             "generated_rows": [
                 [
                     59
@@ -113,10 +105,7 @@
                 "MediaType",
                 "Playlist",
                 "PlaylistTrack",
-                "Track",
-                "nw_categories",
-                "sakila_category",
-                "sakila_film_category"
+                "Track"
             ],
             "needed_tables": [
                 "genre"
@@ -126,9 +115,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.223,
-            "prompt_tokens": 518,
-            "prompt_chars": 1897,
+            "generation_time_seconds": 4.086,
+            "prompt_tokens": 431,
+            "prompt_chars": 1552,
             "generated_rows": [
                 [
                     "Rock"
@@ -304,27 +293,22 @@
             "expanded_tables": [
                 "Customer",
                 "Employee",
-                "Invoice",
-                "nw_customer_customer_demo",
-                "nw_customer_demographics",
-                "nw_customers",
-                "sakila_country",
-                "sakila_customer"
+                "Invoice"
             ],
             "needed_tables": [
                 "customer"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT COUNT(T1.CustomerId) AS NumberOfCustomers\nFROM Customer AS T1\nJOIN sakila_country AS T2\nON T1.Country = T2.country\nWHERE T2.country = 'Brazil';",
+            "generated_sql": "SELECT COUNT(CustomerId) AS NumberOfCustomers\nFROM Customer\nWHERE Country = 'Brazil';",
             "execution_success": true,
-            "result_correct": false,
+            "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.651,
-            "prompt_tokens": 718,
-            "prompt_chars": 2539,
+            "generation_time_seconds": 7.022,
+            "prompt_tokens": 530,
+            "prompt_chars": 1774,
             "generated_rows": [
                 [
-                    0
+                    5
                 ]
             ],
             "gold_rows": [
@@ -332,7 +316,7 @@
                     5
                 ]
             ],
-            "failure_type": "wrong_result",
+            "failure_type": null,
             "error": null
         },
         {
@@ -357,20 +341,19 @@
                 "MediaType",
                 "Playlist",
                 "PlaylistTrack",
-                "Track",
-                "sakila_film"
+                "Track"
             ],
             "needed_tables": [
                 "track"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT COUNT(*) AS track_count\nFROM Track\nWHERE Milliseconds > 300000;",
+            "generated_sql": "SELECT COUNT(*) AS NumberOfTracks\nFROM Track\nWHERE Milliseconds > 300000;",
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.452,
-            "prompt_tokens": 576,
-            "prompt_chars": 2110,
+            "generation_time_seconds": 9.338,
+            "prompt_tokens": 500,
+            "prompt_chars": 1808,
             "generated_rows": [
                 [
                     1069
@@ -401,25 +384,19 @@
             ],
             "expanded_tables": [
                 "Customer",
-                "Employee",
-                "nw_customers",
-                "nw_employee_territories",
-                "nw_employees",
-                "nw_suppliers",
-                "sakila_actor",
-                "sakila_staff"
+                "Employee"
             ],
             "needed_tables": [
                 "employee"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT FirstName, LastName FROM Employee WHERE Title = 'Sales Support Agent';",
+            "generated_sql": "SELECT FirstName, LastName\nFROM Employee\nWHERE Title = 'Sales Support Agent';",
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.331,
-            "prompt_tokens": 709,
-            "prompt_chars": 2498,
+            "generation_time_seconds": 6.451,
+            "prompt_tokens": 444,
+            "prompt_chars": 1497,
             "generated_rows": [
                 [
                     "Jane",
@@ -473,8 +450,7 @@
                 "InvoiceLine",
                 "Playlist",
                 "PlaylistTrack",
-                "Track",
-                "sakila_inventory"
+                "Track"
             ],
             "needed_tables": [
                 "album"
@@ -484,9 +460,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.248,
-            "prompt_tokens": 528,
-            "prompt_chars": 1932,
+            "generation_time_seconds": 4.374,
+            "prompt_tokens": 476,
+            "prompt_chars": 1728,
             "generated_rows": [
                 [
                     347
@@ -517,26 +493,117 @@
             ],
             "expanded_tables": [
                 "Customer",
-                "Invoice",
-                "nw_customer_demographics",
-                "nw_customers",
-                "nw_employee_territories",
-                "nw_suppliers",
-                "sakila_city",
-                "sakila_country"
+                "Invoice"
             ],
             "needed_tables": [
                 "customer"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT T2.country, COUNT(T1.customerid) AS count\nFROM customer AS T1\nJOIN nw_customers AS T2 ON T1.customerid = T2.customerid\nGROUP BY T2.country\nORDER BY count DESC, T2.country;",
+            "generated_sql": "SELECT Country, COUNT(*) AS CustomerCount\nFROM Customer\nGROUP BY Country\nORDER BY CustomerCount DESC, Country;",
             "execution_success": true,
-            "result_correct": false,
+            "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.781,
-            "prompt_tokens": 594,
-            "prompt_chars": 2145,
-            "generated_rows": [],
+            "generation_time_seconds": 9.109,
+            "prompt_tokens": 410,
+            "prompt_chars": 1441,
+            "generated_rows": [
+                [
+                    "USA",
+                    13
+                ],
+                [
+                    "Canada",
+                    8
+                ],
+                [
+                    "Brazil",
+                    5
+                ],
+                [
+                    "France",
+                    5
+                ],
+                [
+                    "Germany",
+                    4
+                ],
+                [
+                    "United Kingdom",
+                    3
+                ],
+                [
+                    "Czech Republic",
+                    2
+                ],
+                [
+                    "India",
+                    2
+                ],
+                [
+                    "Portugal",
+                    2
+                ],
+                [
+                    "Argentina",
+                    1
+                ],
+                [
+                    "Australia",
+                    1
+                ],
+                [
+                    "Austria",
+                    1
+                ],
+                [
+                    "Belgium",
+                    1
+                ],
+                [
+                    "Chile",
+                    1
+                ],
+                [
+                    "Denmark",
+                    1
+                ],
+                [
+                    "Finland",
+                    1
+                ],
+                [
+                    "Hungary",
+                    1
+                ],
+                [
+                    "Ireland",
+                    1
+                ],
+                [
+                    "Italy",
+                    1
+                ],
+                [
+                    "Netherlands",
+                    1
+                ],
+                [
+                    "Norway",
+                    1
+                ],
+                [
+                    "Poland",
+                    1
+                ],
+                [
+                    "Spain",
+                    1
+                ],
+                [
+                    "Sweden",
+                    1
+                ]
+            ],
             "gold_rows": [
                 [
                     "USA",
@@ -635,7 +702,7 @@
                     1
                 ]
             ],
-            "failure_type": "wrong_result",
+            "failure_type": null,
             "error": null
         },
         {
@@ -655,25 +722,19 @@
             ],
             "expanded_tables": [
                 "Invoice",
-                "InvoiceLine",
-                "nw_customers",
-                "nw_employee_territories",
-                "nw_order_details",
-                "nw_regions",
-                "nw_suppliers",
-                "sakila_country"
+                "InvoiceLine"
             ],
             "needed_tables": [
                 "invoice"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT \n    BillingCountry, \n    SUM(Total) AS TotalSales\nFROM \n    Invoice\nGROUP BY \n    BillingCountry\nORDER BY \n    TotalSales DESC, \n    BillingCountry;",
+            "generated_sql": "SELECT BillingCountry, SUM(Total) AS TotalSales\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalSales DESC, BillingCountry ASC;",
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.646,
-            "prompt_tokens": 544,
-            "prompt_chars": 2054,
+            "generation_time_seconds": 11.065,
+            "prompt_tokens": 340,
+            "prompt_chars": 1266,
             "generated_rows": [
                 [
                     "USA",
@@ -890,13 +951,7 @@
             ],
             "expanded_tables": [
                 "Invoice",
-                "InvoiceLine",
-                "nw_employees",
-                "nw_order_details",
-                "nw_orders",
-                "sakila_inventory",
-                "sakila_payment",
-                "sakila_rental"
+                "InvoiceLine"
             ],
             "needed_tables": [
                 "invoice"
@@ -906,9 +961,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.625,
-            "prompt_tokens": 739,
-            "prompt_chars": 2834,
+            "generation_time_seconds": 11.898,
+            "prompt_tokens": 334,
+            "prompt_chars": 1208,
             "generated_rows": [
                 [
                     481.45
@@ -943,9 +998,7 @@
                 "Genre",
                 "Playlist",
                 "PlaylistTrack",
-                "Track",
-                "sakila_category",
-                "sakila_film_category"
+                "Track"
             ],
             "needed_tables": [
                 "genre",
@@ -956,9 +1009,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.707,
-            "prompt_tokens": 496,
-            "prompt_chars": 1834,
+            "generation_time_seconds": 15.552,
+            "prompt_tokens": 431,
+            "prompt_chars": 1577,
             "generated_rows": [
                 [
                     "Rock",
@@ -1199,7 +1252,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.447,
+            "generation_time_seconds": 9.669,
             "prompt_tokens": 513,
             "prompt_chars": 1861,
             "generated_rows": [
@@ -1273,8 +1326,7 @@
                 "InvoiceLine",
                 "Playlist",
                 "PlaylistTrack",
-                "Track",
-                "sakila_actor"
+                "Track"
             ],
             "needed_tables": [
                 "album",
@@ -1285,9 +1337,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 2,
-            "generation_time_seconds": 1.568,
-            "prompt_tokens": 1660,
-            "prompt_chars": 5845,
+            "generation_time_seconds": 35.802,
+            "prompt_tokens": 1641,
+            "prompt_chars": 5822,
             "generated_rows": [
                 [
                     "Iron Maiden",
@@ -1321,12 +1373,7 @@
             "expanded_tables": [
                 "Invoice",
                 "InvoiceLine",
-                "Track",
-                "nw_customer_demographics",
-                "nw_order_details",
-                "nw_products",
-                "sakila_inventory",
-                "sakila_payment"
+                "Track"
             ],
             "needed_tables": [
                 "invoice"
@@ -1336,9 +1383,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.351,
-            "prompt_tokens": 713,
-            "prompt_chars": 2704,
+            "generation_time_seconds": 5.916,
+            "prompt_tokens": 432,
+            "prompt_chars": 1569,
             "generated_rows": [
                 [
                     5.651941747572815
@@ -1369,13 +1416,7 @@
             ],
             "expanded_tables": [
                 "Customer",
-                "Employee",
-                "nw_customer_demographics",
-                "nw_customers",
-                "nw_employees",
-                "nw_shippers",
-                "nw_suppliers",
-                "sakila_customer"
+                "Employee"
             ],
             "needed_tables": [
                 "customer"
@@ -1385,9 +1426,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.509,
-            "prompt_tokens": 671,
-            "prompt_chars": 2346,
+            "generation_time_seconds": 10.782,
+            "prompt_tokens": 447,
+            "prompt_chars": 1506,
             "generated_rows": [
                 [
                     "Fran\u00e7ois",
@@ -1492,13 +1533,7 @@
             ],
             "expanded_tables": [
                 "Customer",
-                "Invoice",
-                "nw_customer_demographics",
-                "nw_customers",
-                "nw_employees",
-                "sakila_customer",
-                "sakila_payment",
-                "sakila_staff"
+                "Invoice"
             ],
             "needed_tables": [
                 "customer",
@@ -1509,9 +1544,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.753,
-            "prompt_tokens": 736,
-            "prompt_chars": 2698,
+            "generation_time_seconds": 16.38,
+            "prompt_tokens": 404,
+            "prompt_chars": 1403,
             "generated_rows": [
                 [
                     "Helena",
@@ -1571,10 +1606,7 @@
                 "Genre",
                 "Invoice",
                 "InvoiceLine",
-                "Track",
-                "nw_customer_demographics",
-                "nw_customers",
-                "sakila_customer"
+                "Track"
             ],
             "needed_tables": [
                 "customer",
@@ -1584,29 +1616,21 @@
                 "track"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT DISTINCT c.FirstName, c.LastName\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nJOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId\nJOIN Track t ON il.TrackId = t.TrackId\nJOIN Genre g ON t.GenreId = g.GenreId\nWHERE g.Name = 'Jazz'\nGROUP BY c.CustomerId;",
+            "generated_sql": "SELECT DISTINCT c.FirstName, c.LastName\nFROM Customer c\nJOIN Invoice i ON c.CustomerId = i.CustomerId\nJOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId\nJOIN Track t ON il.TrackId = t.TrackId\nJOIN Genre g ON t.GenreId = g.GenreId\nWHERE g.Name = 'Jazz';",
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 1.103,
-            "prompt_tokens": 785,
-            "prompt_chars": 2780,
+            "generation_time_seconds": 23.576,
+            "prompt_tokens": 660,
+            "prompt_chars": 2300,
             "generated_rows": [
-                [
-                    "Fran\u00e7ois",
-                    "Tremblay"
-                ],
-                [
-                    "Franti\u0161ek",
-                    "Wichterlov\u00e1"
-                ],
-                [
-                    "Astrid",
-                    "Gruber"
-                ],
                 [
                     "Mark",
                     "Philips"
+                ],
+                [
+                    "John",
+                    "Gordon"
                 ],
                 [
                     "Frank",
@@ -1617,64 +1641,48 @@
                     "Smith"
                 ],
                 [
-                    "Michelle",
-                    "Brooks"
-                ],
-                [
                     "Tim",
                     "Goyer"
-                ],
-                [
-                    "Dan",
-                    "Miller"
-                ],
-                [
-                    "Kathy",
-                    "Chase"
-                ],
-                [
-                    "Heather",
-                    "Leacock"
-                ],
-                [
-                    "John",
-                    "Gordon"
-                ],
-                [
-                    "Edward",
-                    "Francis"
-                ],
-                [
-                    "Martha",
-                    "Silk"
-                ],
-                [
-                    "Aaron",
-                    "Mitchell"
-                ],
-                [
-                    "Madalena",
-                    "Sampaio"
-                ],
-                [
-                    "Fynn",
-                    "Zimmermann"
-                ],
-                [
-                    "Niklas",
-                    "Schr\u00f6der"
-                ],
-                [
-                    "Camille",
-                    "Bernard"
                 ],
                 [
                     "Dominique",
                     "Lefebvre"
                 ],
                 [
-                    "Wyatt",
-                    "Girard"
+                    "Kathy",
+                    "Chase"
+                ],
+                [
+                    "Stanis\u0142aw",
+                    "W\u00f3jcik"
+                ],
+                [
+                    "Phil",
+                    "Hughes"
+                ],
+                [
+                    "Fran\u00e7ois",
+                    "Tremblay"
+                ],
+                [
+                    "Franti\u0161ek",
+                    "Wichterlov\u00e1"
+                ],
+                [
+                    "Dan",
+                    "Miller"
+                ],
+                [
+                    "Manoj",
+                    "Pareek"
+                ],
+                [
+                    "Fynn",
+                    "Zimmermann"
+                ],
+                [
+                    "Astrid",
+                    "Gruber"
                 ],
                 [
                     "Isabelle",
@@ -1689,20 +1697,40 @@
                     "O'Reilly"
                 ],
                 [
-                    "Stanis\u0142aw",
-                    "W\u00f3jcik"
+                    "Wyatt",
+                    "Girard"
                 ],
                 [
                     "Enrique",
                     "Mu\u00f1oz"
                 ],
                 [
+                    "Puja",
+                    "Srivastava"
+                ],
+                [
+                    "Niklas",
+                    "Schr\u00f6der"
+                ],
+                [
                     "Joakim",
                     "Johansson"
                 ],
                 [
-                    "Phil",
-                    "Hughes"
+                    "Aaron",
+                    "Mitchell"
+                ],
+                [
+                    "Heather",
+                    "Leacock"
+                ],
+                [
+                    "Edward",
+                    "Francis"
+                ],
+                [
+                    "Camille",
+                    "Bernard"
                 ],
                 [
                     "Steve",
@@ -1713,12 +1741,16 @@
                     "Guti\u00e9rrez"
                 ],
                 [
-                    "Manoj",
-                    "Pareek"
+                    "Michelle",
+                    "Brooks"
                 ],
                 [
-                    "Puja",
-                    "Srivastava"
+                    "Madalena",
+                    "Sampaio"
+                ],
+                [
+                    "Martha",
+                    "Silk"
                 ]
             ],
             "gold_rows": [
@@ -1875,9 +1907,7 @@
                 "Customer",
                 "Invoice",
                 "InvoiceLine",
-                "Track",
-                "nw_order_details",
-                "nw_products"
+                "Track"
             ],
             "needed_tables": [
                 "album",
@@ -1886,14 +1916,27 @@
                 "track"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT a.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Artists a\nJOIN Album al ON a.ArtistId = al.ArtistId\nJOIN Invoice i ON al.AlbumId = i.AlbumId\nJOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId\nGROUP BY a.ArtistId\nORDER BY Revenue DESC\nLIMIT 3;",
-            "execution_success": false,
-            "result_correct": false,
-            "attempts": 3,
-            "generation_time_seconds": 3.305,
-            "prompt_tokens": 2666,
-            "prompt_chars": 9596,
-            "generated_rows": null,
+            "generated_sql": "SELECT a.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Artists a\nJOIN Album al ON a.ArtistId = al.ArtistId\nJOIN Track tr ON al.AlbumId = tr.AlbumId\nJOIN InvoiceLine il ON tr.TrackId = il.TrackId\nGROUP BY a.ArtistId\nORDER BY Revenue DESC\nLIMIT 3;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 2,
+            "generation_time_seconds": 51.876,
+            "prompt_tokens": 1508,
+            "prompt_chars": 5345,
+            "generated_rows": [
+                [
+                    "Iron Maiden",
+                    138.6
+                ],
+                [
+                    "U2",
+                    105.92999999999999
+                ],
+                [
+                    "Metallica",
+                    90.09
+                ]
+            ],
             "gold_rows": [
                 [
                     "Iron Maiden",
@@ -1908,8 +1951,8 @@
                     90.09
                 ]
             ],
-            "failure_type": "execution_error",
-            "error": "no such column: i.AlbumId"
+            "failure_type": null,
+            "error": null
         },
         {
             "id": 18,
@@ -1928,13 +1971,7 @@
             ],
             "expanded_tables": [
                 "Invoice",
-                "InvoiceLine",
-                "nw_order_details",
-                "nw_products",
-                "nw_regions",
-                "sakila_inventory",
-                "sakila_payment",
-                "sakila_rental"
+                "InvoiceLine"
             ],
             "needed_tables": [
                 "invoice"
@@ -1944,9 +1981,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.757,
-            "prompt_tokens": 723,
-            "prompt_chars": 2774,
+            "generation_time_seconds": 15.046,
+            "prompt_tokens": 360,
+            "prompt_chars": 1300,
             "generated_rows": [
                 [
                     "01",
@@ -2070,11 +2107,7 @@
                 "Artists",
                 "Genre",
                 "InvoiceLine",
-                "Track",
-                "nw_categories",
-                "sakila_category",
-                "sakila_film",
-                "sakila_film_category"
+                "Track"
             ],
             "needed_tables": [
                 "genre",
@@ -2086,9 +2119,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.876,
-            "prompt_tokens": 588,
-            "prompt_chars": 2181,
+            "generation_time_seconds": 19.616,
+            "prompt_tokens": 425,
+            "prompt_chars": 1534,
             "generated_rows": [
                 [
                     "Rock",
@@ -2137,13 +2170,7 @@
             ],
             "expanded_tables": [
                 "Customer",
-                "Employee",
-                "nw_customer_demographics",
-                "nw_customers",
-                "nw_employee_territories",
-                "nw_employees",
-                "sakila_customer",
-                "sakila_staff"
+                "Employee"
             ],
             "needed_tables": [
                 "customer",
@@ -2154,9 +2181,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.744,
-            "prompt_tokens": 751,
-            "prompt_chars": 2708,
+            "generation_time_seconds": 16.077,
+            "prompt_tokens": 454,
+            "prompt_chars": 1546,
             "generated_rows": [
                 [
                     "Jane",

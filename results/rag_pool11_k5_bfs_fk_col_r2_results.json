@@ -12,17 +12,16 @@
         "db_path": "C:\\Users\\monii\\OneDrive\\Documents\\GitHub\\text2sql-agent\\data\\chinook.db"
     },
     "total_questions": 20,
-    "executed_successfully": 19,
-    "execution_rate": 95.0,
-    "correct_answers": 18,
-    "accuracy": 90.0,
+    "executed_successfully": 20,
+    "execution_rate": 100.0,
+    "correct_answers": 19,
+    "accuracy": 95.0,
     "search_found_all_needed_tables": 20,
     "average_tables_sent": 6.05,
-    "average_prompt_tokens": 759.8,
-    "average_prompt_chars": 2657.5,
+    "average_prompt_tokens": 722.8,
+    "average_prompt_chars": 2531.2,
     "failure_counts": {
-        "wrong_result": 1,
-        "execution_error": 1
+        "wrong_result": 1
     },
     "difficulty_scores": {
         "easy": {
@@ -36,9 +35,9 @@
             "accuracy": 87.5
         },
         "hard": {
-            "correct": 5,
+            "correct": 6,
             "total": 6,
-            "accuracy": 83.33
+            "accuracy": 100.0
         }
     },
     "results": [
@@ -71,7 +70,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 71.545,
+            "generation_time_seconds": 5.284,
             "prompt_tokens": 761,
             "prompt_chars": 2588,
             "generated_rows": [
@@ -116,7 +115,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.266,
+            "generation_time_seconds": 3.914,
             "prompt_tokens": 431,
             "prompt_chars": 1552,
             "generated_rows": [
@@ -305,7 +304,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.349,
+            "generation_time_seconds": 7.063,
             "prompt_tokens": 760,
             "prompt_chars": 2585,
             "generated_rows": [
@@ -348,7 +347,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.695,
+            "generation_time_seconds": 9.063,
             "prompt_tokens": 442,
             "prompt_chars": 1619,
             "generated_rows": [
@@ -393,7 +392,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.312,
+            "generation_time_seconds": 6.552,
             "prompt_tokens": 770,
             "prompt_chars": 2634,
             "generated_rows": [
@@ -454,7 +453,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.223,
+            "generation_time_seconds": 3.515,
             "prompt_tokens": 415,
             "prompt_chars": 1493,
             "generated_rows": [
@@ -499,7 +498,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.417,
+            "generation_time_seconds": 8.925,
             "prompt_tokens": 781,
             "prompt_chars": 2682,
             "generated_rows": [
@@ -728,7 +727,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.728,
+            "generation_time_seconds": 14.884,
             "prompt_tokens": 717,
             "prompt_chars": 2467,
             "generated_rows": [
@@ -957,7 +956,7 @@
             "execution_success": true,
             "result_correct": false,
             "attempts": 2,
-            "generation_time_seconds": 1.781,
+            "generation_time_seconds": 39.202,
             "prompt_tokens": 1356,
             "prompt_chars": 4710,
             "generated_rows": [
@@ -1002,7 +1001,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.704,
+            "generation_time_seconds": 15.572,
             "prompt_tokens": 431,
             "prompt_chars": 1577,
             "generated_rows": [
@@ -1239,7 +1238,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.44,
+            "generation_time_seconds": 9.442,
             "prompt_tokens": 408,
             "prompt_chars": 1495,
             "generated_rows": [
@@ -1318,9 +1317,9 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 2,
-            "generation_time_seconds": 6.433,
-            "prompt_tokens": 989,
-            "prompt_chars": 3596,
+            "generation_time_seconds": 32.753,
+            "prompt_tokens": 1030,
+            "prompt_chars": 3777,
             "generated_rows": [
                 [
                     "Iron Maiden",
@@ -1363,7 +1362,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.291,
+            "generation_time_seconds": 5.592,
             "prompt_tokens": 599,
             "prompt_chars": 2094,
             "generated_rows": [
@@ -1408,7 +1407,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.475,
+            "generation_time_seconds": 10.399,
             "prompt_tokens": 773,
             "prompt_chars": 2643,
             "generated_rows": [
@@ -1528,7 +1527,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.702,
+            "generation_time_seconds": 16.251,
             "prompt_tokens": 775,
             "prompt_chars": 2644,
             "generated_rows": [
@@ -1601,7 +1600,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 1.055,
+            "generation_time_seconds": 24.251,
             "prompt_tokens": 660,
             "prompt_chars": 2300,
             "generated_rows": [
@@ -1894,14 +1893,27 @@
                 "track"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT a.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Artists a\nJOIN Album al ON a.ArtistId = al.ArtistId\nJOIN Invoice i ON al.AlbumId = i.AlbumId\nJOIN InvoiceLine il ON i.InvoiceId = il.InvoiceId\nGROUP BY a.ArtistId\nORDER BY Revenue DESC\nLIMIT 3;",
-            "execution_success": false,
-            "result_correct": false,
-            "attempts": 3,
-            "generation_time_seconds": 3.33,
-            "prompt_tokens": 2288,
-            "prompt_chars": 8051,
-            "generated_rows": null,
+            "generated_sql": "SELECT a.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Artists a\nJOIN Album al ON a.ArtistId = al.ArtistId\nJOIN Track tr ON al.AlbumId = tr.AlbumId\nJOIN InvoiceLine il ON tr.TrackId = il.TrackId\nGROUP BY a.ArtistId\nORDER BY Revenue DESC\nLIMIT 3;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 2,
+            "generation_time_seconds": 48.344,
+            "prompt_tokens": 1508,
+            "prompt_chars": 5345,
+            "generated_rows": [
+                [
+                    "Iron Maiden",
+                    138.6
+                ],
+                [
+                    "U2",
+                    105.92999999999999
+                ],
+                [
+                    "Metallica",
+                    90.09
+                ]
+            ],
             "gold_rows": [
                 [
                     "Iron Maiden",
@@ -1916,8 +1928,8 @@
                     90.09
                 ]
             ],
-            "failure_type": "execution_error",
-            "error": "no such column: i.AlbumId"
+            "failure_type": null,
+            "error": null
         },
         {
             "id": 18,
@@ -1946,7 +1958,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.672,
+            "generation_time_seconds": 15.104,
             "prompt_tokens": 634,
             "prompt_chars": 2203,
             "generated_rows": [
@@ -2081,7 +2093,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.87,
+            "generation_time_seconds": 19.3,
             "prompt_tokens": 425,
             "prompt_chars": 1534,
             "generated_rows": [
@@ -2145,7 +2157,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 0.714,
+            "generation_time_seconds": 16.295,
             "prompt_tokens": 780,
             "prompt_chars": 2683,
             "generated_rows": [
