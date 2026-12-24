@@ -335,3 +335,11 @@ Always-on FK hints in `generate_sql` caused the 3B model to **over-join** on sim
   ```python
   expanded_tables = [t for t in expanded_tables if t in graph] or expanded_tables
 
+### Week 4 (Day 6)
+- **11-table pool (`k=5`):** **20/20** execution, **20/20** accuracy (no failures).
+- **39-table pool (`k=8`):** **20/20** execution, **19/20** accuracy (only `Q7` missed: `sakila_country` outranked `Customer` on table-name embedding).
+- **Key additions:**
+  - Prefix-free `1 / rank²` FK connected-component filtering (`build_db_components` + `filter_to_best_component`).
+  - `sqlglot` fan-out join diagnostic (`diagnose_fanout_join`) to catch unused joins in `SUM()` queries (fixed `Q9`).
+  - `last_good` execution fallback so failed repair passes never overwrite working SQL.
+

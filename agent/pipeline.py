@@ -9,6 +9,7 @@ import ollama
 from safety.validator import execute_sql, SafetyViolationError
 import sqlglot
 from sqlglot import exp
+from collections import deque
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 RELATIONS_PATH = BASE_DIR / "data" / "relations.json"
@@ -68,6 +69,66 @@ TABLE_DOCS_39 = {
 }
 
 
+
+def diagnose_fanout_join(sql):
+    """Detects a SUM(...) query that JOINs a table whose columns are never used
+    outside the JOIN ON clause (a classic accidental fan-out join).
+    Returns a warning string to feed into the retry loop, or None.
+    """
+    try:
+        parsed = sqlglot.parse_one(sql, read="sqlite")
+    except Exception:
+        return None
+
+    # Only check queries with at least one SUM() and at least one JOIN
+    if not list(parsed.find_all(exp.Sum)):
+        return None
+    joins = list(parsed.find_all(exp.Join))
+    if not joins:
+        return None
+
+    # Collect aliases/names of joined tables
+    joined_refs = {}
+    for j in joins:
+        tbl = j.this
+        if isinstance(tbl, exp.Table):
+            alias = (tbl.alias_or_name or "").lower()
+            if alias:
+                joined_refs[alias] = tbl.name
+
+    if not joined_refs:
+        return None
+
+    # Collect all table qualifiers used outside JOIN ... ON clauses
+    on_nodes = {id(j.args["on"]) for j in joins if j.args.get("on") is not None}
+    used_outside_on = set()
+    for col in parsed.find_all(exp.Column):
+        if not col.table:
+            continue
+        # Walk up to check if this column lives inside a JOIN ON condition
+        node = col
+        in_on = False
+        while node is not None:
+            if id(node) in on_nodes:
+                in_on = True
+                break
+            node = node.parent
+        if not in_on:
+            used_outside_on.add(col.table.lower())
+
+    unused = [
+        name for alias, name in joined_refs.items()
+        if alias not in used_outside_on
+    ]
+    if not unused:
+        return None
+
+    names = ", ".join(unused)
+    return (
+        f"Possible fan-out join detected: table(s) [{names}] are joined inside a SUM() query "
+        f"but none of their columns are used in SELECT, WHERE, GROUP BY, or ORDER BY. "
+        f"Remove the unnecessary JOIN so SUM() is not multiplied by duplicate rows."
+    )
 def embed(texts):
     result = ollama.embed(model="nomic-embed-text", input=texts)
     vectors = np.array(result["embeddings"])
@@ -114,6 +175,66 @@ def build_graph(relations_dict):
 
 
 graph = build_graph(relations)
+def build_db_components(db_path):
+    """Auto-extracts undirected FK connected components from SQLite."""
+    uri = f"file:{Path(db_path).resolve().as_posix()}?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    try:
+        cursor = conn.cursor()
+        tables = [
+            r[0]
+            for r in cursor.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            )
+        ]
+        adj = {t: set() for t in tables}
+        for t in tables:
+            for row in cursor.execute(f'PRAGMA foreign_key_list("{t}")'):
+                ref = row[2]
+                if ref in adj:
+                    adj[t].add(ref)
+                    adj[ref].add(t)
+    finally:
+        conn.close()
+
+    table_to_comp = {}
+    comp_id = 0
+    for t in tables:
+        if t in table_to_comp:
+            continue
+        q = deque([t])
+        table_to_comp[t] = comp_id
+        while q:
+            u = q.popleft()
+            for v in adj[u]:
+                if v not in table_to_comp:
+                    table_to_comp[v] = comp_id
+                    q.append(v)
+        comp_id += 1
+    return table_to_comp
+
+
+def filter_to_best_component(retrieved_tables, expanded_tables, table_to_comp):
+    """Keeps only tables from the winning FK connected component.
+    Scores each component by rank-weighted retrieval hits (1 / rank),
+    so the top-ranked retrieved tables decide the schema family.
+    """
+    if not retrieved_tables or not table_to_comp:
+        return expanded_tables
+
+    scores = {}
+    for rank, t in enumerate(retrieved_tables, start=1):
+        cid = table_to_comp.get(t)
+        if cid is None:
+            continue
+        scores[cid] = scores.get(cid, 0.0) + (1.0 / (rank ** 2))
+
+    if not scores:
+        return expanded_tables
+
+    best_cid = max(scores, key=scores.get)
+    filtered = [t for t in expanded_tables if table_to_comp.get(t) == best_cid]
+    return filtered or expanded_tables
 
 
 def find_path(start, end, g, max_depth=5):
@@ -423,14 +544,15 @@ def answer_question(question, settings):
             expanded_tables = sorted(expand_tables(retrieved_tables, graph))
         else:
             expanded_tables = sorted(retrieved_tables)
-        expanded_tables = [t for t in expanded_tables if t in graph] or expanded_tables     
+        table_to_comp = build_db_components(db_path)
+        expanded_tables = filter_to_best_component(retrieved_tables, expanded_tables, table_to_comp)
         schema_text = get_relevant_schema(expanded_tables, db_path)
 
     fk_hints = get_fk_hints(expanded_tables, graph) if use_fk_hints else ""
 
     start_time = time.time()
     generated_sql, prompt_tokens, prompt_chars = generate_sql(
-        question, schema_text,fk_hints="", model_name=model_name
+        question, schema_text, fk_hints="", model_name=model_name
     )
     generation_time = time.time() - start_time
 
@@ -448,12 +570,36 @@ def answer_question(question, settings):
         "blocked_by_safety": False,
     }
 
+    last_good = None
+
     while True:
         output["attempts"] += 1
         try:
-            output["rows"] = execute_sql(generated_sql, db_path)
+            rows = execute_sql(generated_sql, db_path)
+            output["rows"] = rows
             output["execution_success"] = True
             output["error"] = None
+            last_good = (generated_sql, rows)
+
+            fanout_warning = diagnose_fanout_join(generated_sql)
+            if fanout_warning and output["attempts"] <= max_retries:
+                retry_start = time.time()
+                generated_sql, retry_tokens, retry_chars = repair_sql(
+                    question,
+                    schema_text,
+                    generated_sql,
+                    fanout_warning,
+                    fk_hints=fk_hints,
+                    diagnostic_hint=fanout_warning,
+                    model_name=model_name,
+                )
+                generation_time += time.time() - retry_start
+                output["generated_sql"] = generated_sql
+                output["generation_time_seconds"] = round(generation_time, 3)
+                output["prompt_tokens"] += retry_tokens
+                output["prompt_chars"] += retry_chars
+                continue
+
             break
         except SafetyViolationError as error:
             output["error"] = str(error)
@@ -462,6 +608,10 @@ def answer_question(question, settings):
         except sqlite3.Error as error:
             output["error"] = str(error)
             if output["attempts"] > max_retries:
+                if last_good is not None:
+                    output["generated_sql"], output["rows"] = last_good
+                    output["execution_success"] = True
+                    output["error"] = None
                 break
             diagnostic_hint = (
                 diagnose_column_error(generated_sql, output["error"], expanded_tables, db_path)

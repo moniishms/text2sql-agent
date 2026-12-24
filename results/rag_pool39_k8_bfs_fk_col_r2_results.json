@@ -14,13 +14,15 @@
     "total_questions": 20,
     "executed_successfully": 20,
     "execution_rate": 100.0,
-    "correct_answers": 20,
-    "accuracy": 100.0,
-    "search_found_all_needed_tables": 20,
+    "correct_answers": 19,
+    "accuracy": 95.0,
+    "search_found_all_needed_tables": 19,
     "average_tables_sent": 4.35,
-    "average_prompt_tokens": 563.5,
-    "average_prompt_chars": 1990.7,
-    "failure_counts": {},
+    "average_prompt_tokens": 678.0,
+    "average_prompt_chars": 2423.2,
+    "failure_counts": {
+        "search_missed_table": 1
+    },
     "difficulty_scores": {
         "easy": {
             "correct": 6,
@@ -28,9 +30,9 @@
             "accuracy": 100.0
         },
         "medium": {
-            "correct": 8,
+            "correct": 7,
             "total": 8,
-            "accuracy": 100.0
+            "accuracy": 87.5
         },
         "hard": {
             "correct": 6,
@@ -67,7 +69,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 9.323,
+            "generation_time_seconds": 0.228,
             "prompt_tokens": 531,
             "prompt_chars": 1777,
             "generated_rows": [
@@ -115,7 +117,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 4.086,
+            "generation_time_seconds": 0.221,
             "prompt_tokens": 431,
             "prompt_chars": 1552,
             "generated_rows": [
@@ -303,7 +305,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 7.022,
+            "generation_time_seconds": 0.347,
             "prompt_tokens": 530,
             "prompt_chars": 1774,
             "generated_rows": [
@@ -351,7 +353,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 9.338,
+            "generation_time_seconds": 0.396,
             "prompt_tokens": 500,
             "prompt_chars": 1808,
             "generated_rows": [
@@ -394,7 +396,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 6.451,
+            "generation_time_seconds": 0.364,
             "prompt_tokens": 444,
             "prompt_chars": 1497,
             "generated_rows": [
@@ -460,7 +462,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 4.374,
+            "generation_time_seconds": 0.253,
             "prompt_tokens": 476,
             "prompt_chars": 1728,
             "generated_rows": [
@@ -492,118 +494,21 @@
                 "nw_employee_territories"
             ],
             "expanded_tables": [
-                "Customer",
-                "Invoice"
+                "sakila_city",
+                "sakila_country"
             ],
             "needed_tables": [
                 "customer"
             ],
-            "search_complete": true,
-            "generated_sql": "SELECT Country, COUNT(*) AS CustomerCount\nFROM Customer\nGROUP BY Country\nORDER BY CustomerCount DESC, Country;",
+            "search_complete": false,
+            "generated_sql": "SELECT co.country, COUNT(*) AS customer_count\nFROM sakila_city c\nJOIN sakila_country co ON c.country_id = co.country_id\nGROUP BY co.country\nORDER BY customer_count DESC, co.country;",
             "execution_success": true,
-            "result_correct": true,
-            "attempts": 1,
-            "generation_time_seconds": 9.109,
-            "prompt_tokens": 410,
-            "prompt_chars": 1441,
-            "generated_rows": [
-                [
-                    "USA",
-                    13
-                ],
-                [
-                    "Canada",
-                    8
-                ],
-                [
-                    "Brazil",
-                    5
-                ],
-                [
-                    "France",
-                    5
-                ],
-                [
-                    "Germany",
-                    4
-                ],
-                [
-                    "United Kingdom",
-                    3
-                ],
-                [
-                    "Czech Republic",
-                    2
-                ],
-                [
-                    "India",
-                    2
-                ],
-                [
-                    "Portugal",
-                    2
-                ],
-                [
-                    "Argentina",
-                    1
-                ],
-                [
-                    "Australia",
-                    1
-                ],
-                [
-                    "Austria",
-                    1
-                ],
-                [
-                    "Belgium",
-                    1
-                ],
-                [
-                    "Chile",
-                    1
-                ],
-                [
-                    "Denmark",
-                    1
-                ],
-                [
-                    "Finland",
-                    1
-                ],
-                [
-                    "Hungary",
-                    1
-                ],
-                [
-                    "Ireland",
-                    1
-                ],
-                [
-                    "Italy",
-                    1
-                ],
-                [
-                    "Netherlands",
-                    1
-                ],
-                [
-                    "Norway",
-                    1
-                ],
-                [
-                    "Poland",
-                    1
-                ],
-                [
-                    "Spain",
-                    1
-                ],
-                [
-                    "Sweden",
-                    1
-                ]
-            ],
+            "result_correct": false,
+            "attempts": 2,
+            "generation_time_seconds": 1.304,
+            "prompt_tokens": 568,
+            "prompt_chars": 2220,
+            "generated_rows": [],
             "gold_rows": [
                 [
                     "USA",
@@ -702,7 +607,7 @@
                     1
                 ]
             ],
-            "failure_type": null,
+            "failure_type": "search_missed_table",
             "error": null
         },
         {
@@ -728,11 +633,11 @@
                 "invoice"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT BillingCountry, SUM(Total) AS TotalSales\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalSales DESC, BillingCountry ASC;",
+            "generated_sql": "SELECT BillingCountry, SUM(Total) AS TotalSales\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalSales DESC, BillingCountry;",
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 11.065,
+            "generation_time_seconds": 0.473,
             "prompt_tokens": 340,
             "prompt_chars": 1266,
             "generated_rows": [
@@ -961,7 +866,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 11.898,
+            "generation_time_seconds": 0.538,
             "prompt_tokens": 334,
             "prompt_chars": 1208,
             "generated_rows": [
@@ -1009,7 +914,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 15.552,
+            "generation_time_seconds": 0.717,
             "prompt_tokens": 431,
             "prompt_chars": 1577,
             "generated_rows": [
@@ -1252,7 +1157,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 9.669,
+            "generation_time_seconds": 0.45,
             "prompt_tokens": 513,
             "prompt_chars": 1861,
             "generated_rows": [
@@ -1337,7 +1242,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 2,
-            "generation_time_seconds": 35.802,
+            "generation_time_seconds": 1.557,
             "prompt_tokens": 1641,
             "prompt_chars": 5822,
             "generated_rows": [
@@ -1383,7 +1288,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 5.916,
+            "generation_time_seconds": 0.297,
             "prompt_tokens": 432,
             "prompt_chars": 1569,
             "generated_rows": [
@@ -1422,11 +1327,11 @@
                 "customer"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT T1.FirstName, T1.LastName, T1.Country\nFROM Customer AS T1\nWHERE T1.Email LIKE '%@gmail.com';",
+            "generated_sql": "SELECT FirstName, LastName, Country\nFROM Customer\nWHERE Email LIKE '%@gmail.com';",
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 10.782,
+            "generation_time_seconds": 0.335,
             "prompt_tokens": 447,
             "prompt_chars": 1506,
             "generated_rows": [
@@ -1544,7 +1449,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 16.38,
+            "generation_time_seconds": 0.696,
             "prompt_tokens": 404,
             "prompt_chars": 1403,
             "generated_rows": [
@@ -1620,7 +1525,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 23.576,
+            "generation_time_seconds": 1.039,
             "prompt_tokens": 660,
             "prompt_chars": 2300,
             "generated_rows": [
@@ -1919,10 +1824,10 @@
             "generated_sql": "SELECT a.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Artists a\nJOIN Album al ON a.ArtistId = al.ArtistId\nJOIN Track tr ON al.AlbumId = tr.AlbumId\nJOIN InvoiceLine il ON tr.TrackId = il.TrackId\nGROUP BY a.ArtistId\nORDER BY Revenue DESC\nLIMIT 3;",
             "execution_success": true,
             "result_correct": true,
-            "attempts": 2,
-            "generation_time_seconds": 51.876,
-            "prompt_tokens": 1508,
-            "prompt_chars": 5345,
+            "attempts": 3,
+            "generation_time_seconds": 3.33,
+            "prompt_tokens": 2384,
+            "prompt_chars": 8537,
             "generated_rows": [
                 [
                     "Iron Maiden",
@@ -1981,7 +1886,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 15.046,
+            "generation_time_seconds": 0.69,
             "prompt_tokens": 360,
             "prompt_chars": 1300,
             "generated_rows": [
@@ -2118,10 +2023,10 @@
             "generated_sql": "SELECT g.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nJOIN InvoiceLine il ON t.TrackId = il.TrackId\nGROUP BY g.Name\nORDER BY Revenue DESC\nLIMIT 3;",
             "execution_success": true,
             "result_correct": true,
-            "attempts": 1,
-            "generation_time_seconds": 19.616,
-            "prompt_tokens": 425,
-            "prompt_chars": 1534,
+            "attempts": 3,
+            "generation_time_seconds": 2.54,
+            "prompt_tokens": 1679,
+            "prompt_chars": 6214,
             "generated_rows": [
                 [
                     "Rock",
@@ -2181,7 +2086,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 16.077,
+            "generation_time_seconds": 0.706,
             "prompt_tokens": 454,
             "prompt_chars": 1546,
             "generated_rows": [

@@ -14,15 +14,13 @@
     "total_questions": 20,
     "executed_successfully": 20,
     "execution_rate": 100.0,
-    "correct_answers": 19,
-    "accuracy": 95.0,
+    "correct_answers": 20,
+    "accuracy": 100.0,
     "search_found_all_needed_tables": 20,
     "average_tables_sent": 6.05,
-    "average_prompt_tokens": 722.8,
-    "average_prompt_chars": 2531.2,
-    "failure_counts": {
-        "wrong_result": 1
-    },
+    "average_prompt_tokens": 869.5,
+    "average_prompt_chars": 3070.1,
+    "failure_counts": {},
     "difficulty_scores": {
         "easy": {
             "correct": 6,
@@ -30,9 +28,9 @@
             "accuracy": 100.0
         },
         "medium": {
-            "correct": 7,
+            "correct": 8,
             "total": 8,
-            "accuracy": 87.5
+            "accuracy": 100.0
         },
         "hard": {
             "correct": 6,
@@ -66,11 +64,11 @@
                 "customer"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT COUNT(*) FROM Customer;",
+            "generated_sql": "SELECT COUNT(CustomerId) FROM Customer;",
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 5.284,
+            "generation_time_seconds": 0.246,
             "prompt_tokens": 761,
             "prompt_chars": 2588,
             "generated_rows": [
@@ -115,7 +113,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 3.914,
+            "generation_time_seconds": 0.225,
             "prompt_tokens": 431,
             "prompt_chars": 1552,
             "generated_rows": [
@@ -304,7 +302,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 7.063,
+            "generation_time_seconds": 0.339,
             "prompt_tokens": 760,
             "prompt_chars": 2585,
             "generated_rows": [
@@ -347,7 +345,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 9.063,
+            "generation_time_seconds": 0.37,
             "prompt_tokens": 442,
             "prompt_chars": 1619,
             "generated_rows": [
@@ -392,7 +390,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 6.552,
+            "generation_time_seconds": 0.394,
             "prompt_tokens": 770,
             "prompt_chars": 2634,
             "generated_rows": [
@@ -453,7 +451,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 3.515,
+            "generation_time_seconds": 0.227,
             "prompt_tokens": 415,
             "prompt_chars": 1493,
             "generated_rows": [
@@ -498,7 +496,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 8.925,
+            "generation_time_seconds": 0.449,
             "prompt_tokens": 781,
             "prompt_chars": 2682,
             "generated_rows": [
@@ -723,11 +721,11 @@
                 "invoice"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT \n    BillingCountry, \n    SUM(Total) AS TotalSales\nFROM \n    Invoice\nGROUP BY \n    BillingCountry\nORDER BY \n    TotalSales DESC, \n    BillingCountry;",
+            "generated_sql": "SELECT BillingCountry, SUM(Total) AS TotalSales\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY TotalSales DESC, BillingCountry;",
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 14.884,
+            "generation_time_seconds": 0.515,
             "prompt_tokens": 717,
             "prompt_chars": 2467,
             "generated_rows": [
@@ -952,16 +950,16 @@
                 "invoice"
             ],
             "search_complete": true,
-            "generated_sql": "SELECT SUM(T1.Total) AS TotalInvoices\nFROM Invoice AS T1\nJOIN InvoiceLine AS T2 ON T1.InvoiceId = T2.InvoiceId\nWHERE strftime('%Y', T1.InvoiceDate) = '2010';",
+            "generated_sql": "SELECT SUM(T1.Total) AS TotalInvoices\nFROM Invoice AS T1\nWHERE strftime('%Y', T1.InvoiceDate) = '2010';",
             "execution_success": true,
-            "result_correct": false,
-            "attempts": 2,
-            "generation_time_seconds": 39.202,
-            "prompt_tokens": 1356,
-            "prompt_chars": 4710,
+            "result_correct": true,
+            "attempts": 3,
+            "generation_time_seconds": 2.261,
+            "prompt_tokens": 2161,
+            "prompt_chars": 7614,
             "generated_rows": [
                 [
-                    4329.45
+                    481.45
                 ]
             ],
             "gold_rows": [
@@ -969,7 +967,7 @@
                     481.45
                 ]
             ],
-            "failure_type": "wrong_result",
+            "failure_type": null,
             "error": null
         },
         {
@@ -1001,7 +999,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 15.572,
+            "generation_time_seconds": 0.723,
             "prompt_tokens": 431,
             "prompt_chars": 1577,
             "generated_rows": [
@@ -1238,7 +1236,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 9.442,
+            "generation_time_seconds": 0.414,
             "prompt_tokens": 408,
             "prompt_chars": 1495,
             "generated_rows": [
@@ -1317,7 +1315,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 2,
-            "generation_time_seconds": 32.753,
+            "generation_time_seconds": 1.51,
             "prompt_tokens": 1030,
             "prompt_chars": 3777,
             "generated_rows": [
@@ -1362,7 +1360,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 5.592,
+            "generation_time_seconds": 0.286,
             "prompt_tokens": 599,
             "prompt_chars": 2094,
             "generated_rows": [
@@ -1407,7 +1405,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 10.399,
+            "generation_time_seconds": 0.504,
             "prompt_tokens": 773,
             "prompt_chars": 2643,
             "generated_rows": [
@@ -1527,7 +1525,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 16.251,
+            "generation_time_seconds": 0.725,
             "prompt_tokens": 775,
             "prompt_chars": 2644,
             "generated_rows": [
@@ -1600,7 +1598,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 24.251,
+            "generation_time_seconds": 1.078,
             "prompt_tokens": 660,
             "prompt_chars": 2300,
             "generated_rows": [
@@ -1896,10 +1894,10 @@
             "generated_sql": "SELECT a.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Artists a\nJOIN Album al ON a.ArtistId = al.ArtistId\nJOIN Track tr ON al.AlbumId = tr.AlbumId\nJOIN InvoiceLine il ON tr.TrackId = il.TrackId\nGROUP BY a.ArtistId\nORDER BY Revenue DESC\nLIMIT 3;",
             "execution_success": true,
             "result_correct": true,
-            "attempts": 2,
-            "generation_time_seconds": 48.344,
-            "prompt_tokens": 1508,
-            "prompt_chars": 5345,
+            "attempts": 3,
+            "generation_time_seconds": 3.251,
+            "prompt_tokens": 2384,
+            "prompt_chars": 8537,
             "generated_rows": [
                 [
                     "Iron Maiden",
@@ -1958,7 +1956,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 15.104,
+            "generation_time_seconds": 0.704,
             "prompt_tokens": 634,
             "prompt_chars": 2203,
             "generated_rows": [
@@ -2092,10 +2090,10 @@
             "generated_sql": "SELECT g.Name, SUM(il.UnitPrice * il.Quantity) AS Revenue\nFROM Genre g\nJOIN Track t ON g.GenreId = t.GenreId\nJOIN InvoiceLine il ON t.TrackId = il.TrackId\nGROUP BY g.Name\nORDER BY Revenue DESC\nLIMIT 3;",
             "execution_success": true,
             "result_correct": true,
-            "attempts": 1,
-            "generation_time_seconds": 19.3,
-            "prompt_tokens": 425,
-            "prompt_chars": 1534,
+            "attempts": 3,
+            "generation_time_seconds": 2.547,
+            "prompt_tokens": 1679,
+            "prompt_chars": 6214,
             "generated_rows": [
                 [
                     "Rock",
@@ -2157,7 +2155,7 @@
             "execution_success": true,
             "result_correct": true,
             "attempts": 1,
-            "generation_time_seconds": 16.295,
+            "generation_time_seconds": 0.748,
             "prompt_tokens": 780,
             "prompt_chars": 2683,
             "generated_rows": [
