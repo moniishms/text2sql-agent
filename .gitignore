@@ -1,4 +1,6 @@
-   __pycache__/
-   .pytest_cache/
-   *.pyc
-   .env
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+data/spider/
+data/spider_data.zip

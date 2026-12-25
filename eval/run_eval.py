@@ -4,6 +4,7 @@ import sqlglot
 from sqlglot import exp
 from pathlib import Path
 from collections import Counter
+from eval.load_spider import load_spider_dev
 
 from agent.pipeline import (
     CHINOOK_11_PATH,
@@ -17,6 +18,9 @@ QUESTIONS_PATH = BASE_DIR / "data" / "chinook_questions.json"
 RESULTS_DIR = BASE_DIR / "results"
 
 SETTINGS = {
+    "dataset": "spider", 
+    "spider_sample_size": 1,
+    "spider_seed": 42,
     "model_name": "qwen-coder",
     "mode": "rag",
     "pool": "39",
@@ -27,20 +31,28 @@ SETTINGS = {
     "max_retries": 2,
 }
 
-SETTINGS["db_path"] = (
-    DISTRACTOR_39_PATH if SETTINGS["pool"] == "39" else CHINOOK_11_PATH
-)
-
-if SETTINGS["mode"] == "baseline":
-    RUN_NAME = f"baseline_pool{SETTINGS['pool']}_r{SETTINGS['max_retries']}"
-else:
+if SETTINGS["dataset"] == "spider":
+    SETTINGS["db_path"] = None  # set per question
     RUN_NAME = (
-        f"rag_pool{SETTINGS['pool']}_k{SETTINGS['k']}"
-        f"_{'bfs' if SETTINGS['use_bfs'] else 'nobfs'}"
-        f"_{'fk' if SETTINGS['use_fk_hints'] else 'nofk'}"
-        f"_{'col' if SETTINGS['use_col_check'] else 'nocol'}"
+        f"spider_{SETTINGS['spider_sample_size']}"
+        f"_{SETTINGS['mode']}"
+        f"_k{SETTINGS['k']}"
         f"_r{SETTINGS['max_retries']}"
     )
+else:
+    SETTINGS["db_path"] = (
+        DISTRACTOR_39_PATH if SETTINGS["pool"] == "39" else CHINOOK_11_PATH
+    )
+    if SETTINGS["mode"] == "baseline":
+        RUN_NAME = f"baseline_pool{SETTINGS['pool']}_r{SETTINGS['max_retries']}"
+    else:
+        RUN_NAME = (
+            f"rag_pool{SETTINGS['pool']}_k{SETTINGS['k']}"
+            f"_{'bfs' if SETTINGS['use_bfs'] else 'nobfs'}"
+            f"_{'fk' if SETTINGS['use_fk_hints'] else 'nofk'}"
+            f"_{'col' if SETTINGS['use_col_check'] else 'nocol'}"
+            f"_r{SETTINGS['max_retries']}"
+        )
 
 RESULTS_JSON = RESULTS_DIR / f"{RUN_NAME}_results.json"
 SUMMARY_FILE = RESULTS_DIR / f"{RUN_NAME}_summary.txt"
@@ -83,10 +95,15 @@ def classify_failure(result):
 def evaluate_question(item):
     question_id = item["id"]
     question = item["question"]
-    gold_sql = item["gold_sql"]
-    difficulty = item["difficulty"].lower()
+    gold_sql = item.get("gold_sql") or item["sql"]
+    difficulty = item.get("difficulty", "unknown").lower()
     if difficulty == "med":
         difficulty = "medium"
+
+    run_settings = dict(SETTINGS)
+    if "db_path" in item:
+        run_settings["db_path"] = Path(item["db_path"])
+    db_path = run_settings["db_path"]
 
     print("\n" + "=" * 60)
     print(f"QUESTION {question_id} ({difficulty.upper()})")
@@ -96,7 +113,7 @@ def evaluate_question(item):
     needed = tables_used(gold_sql)
 
     try:
-        gold_rows = execute_sql(gold_sql, SETTINGS["db_path"])
+        gold_rows = execute_sql(gold_sql, db_path)
     except Exception as error:
         print(f"Reference SQL failed: {error}")
         return {
@@ -110,7 +127,7 @@ def evaluate_question(item):
             "error": f"Reference SQL failed: {error}",
         }
 
-    pipeline_out = answer_question(question, SETTINGS)
+    pipeline_out = answer_question(question, run_settings)
 
     if SETTINGS["mode"] == "baseline":
         search_complete = True
@@ -164,15 +181,20 @@ def average(values):
 
 
 def main():
-    if not SETTINGS["db_path"].exists():
-        raise FileNotFoundError(f"Database not found: {SETTINGS['db_path']}")
-    if not QUESTIONS_PATH.exists():
-        raise FileNotFoundError(f"Questions JSON not found: {QUESTIONS_PATH}")
-
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    with open(QUESTIONS_PATH, "r", encoding="utf-8") as file:
-        questions = json.load(file)
+    if SETTINGS["dataset"] == "spider":
+        questions = load_spider_dev(
+            sample_size=SETTINGS["spider_sample_size"],
+            seed=SETTINGS["spider_seed"],
+        )
+    else:
+        if not SETTINGS["db_path"].exists():
+            raise FileNotFoundError(f"Database not found: {SETTINGS['db_path']}")
+        if not QUESTIONS_PATH.exists():
+            raise FileNotFoundError(f"Questions JSON not found: {QUESTIONS_PATH}")
+        with open(QUESTIONS_PATH, "r", encoding="utf-8") as file:
+            questions = json.load(file)
 
     results = [evaluate_question(item) for item in questions]
 

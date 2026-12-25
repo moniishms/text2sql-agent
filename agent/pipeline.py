@@ -146,6 +146,54 @@ def get_pool_vectors(pool="11"):
         _VECTOR_CACHE[pool] = (names, vectors)
     return _VECTOR_CACHE[pool]
 
+_DB_CACHE = {}
+
+
+def build_db_metadata(db_path):
+    """Builds table docs, embeddings, and FK graph directly from any SQLite file."""
+    key = str(Path(db_path).resolve())
+    if key in _DB_CACHE:
+        return _DB_CACHE[key]
+
+    uri = f"file:{Path(db_path).resolve().as_posix()}?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    docs = {}
+    graph_dict = {}
+    try:
+        cursor = conn.cursor()
+        tables = [
+            r[0]
+            for r in cursor.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
+            )
+        ]
+        for t in tables:
+            graph_dict.setdefault(t, [])
+            cols = [row[1] for row in cursor.execute(f'PRAGMA table_info("{t}")')]
+            docs[t] = f"{t}: table with columns {', '.join(cols)}."
+
+            for fk in cursor.execute(f'PRAGMA foreign_key_list("{t}")'):
+                ref_table, from_col, to_col = fk[2], fk[3], fk[4]
+                if ref_table in tables:
+                    graph_dict.setdefault(ref_table, [])
+                    graph_dict[t].append({
+                        "table": ref_table,
+                        "from_column": from_col,
+                        "to_column": to_col,
+                    })
+                    graph_dict[ref_table].append({
+                        "table": t,
+                        "from_column": to_col,
+                        "to_column": from_col,
+                    })
+    finally:
+        conn.close()
+
+    names = list(docs.keys())
+    vectors = embed(list(docs.values())) if names else np.empty((0, 1))
+    _DB_CACHE[key] = (names, vectors, graph_dict)
+    return _DB_CACHE[key]
+
 
 def retrieve_tables(question, k=5, pool="11"):
     doc_names, doc_vectors = get_pool_vectors(pool)
@@ -533,15 +581,26 @@ def answer_question(question, settings):
         "db_path",
         DISTRACTOR_39_PATH if pool == "39" else CHINOOK_11_PATH,
     )
+    is_spider = settings.get("dataset") == "spider"
+    if is_spider:
+        db_names, db_vectors, active_graph = build_db_metadata(db_path)
+    else:
+        active_graph = graph
 
     if mode == "baseline":
         retrieved_tables = None
         expanded_tables = None
         schema_text = get_relevant_schema(None, db_path)
     else:
-        retrieved_tables = retrieve_tables(question, k=k, pool=pool)
+        if is_spider:
+            q_vec = embed([question])[0]
+            ranking = np.argsort(-(db_vectors @ q_vec))
+            retrieved_tables = [db_names[i] for i in ranking[:k]]
+        else:
+            retrieved_tables = retrieve_tables(question, k=k, pool=pool)
+
         if use_bfs:
-            expanded_tables = sorted(expand_tables(retrieved_tables, graph))
+            expanded_tables = sorted(expand_tables(retrieved_tables, active_graph))
         else:
             expanded_tables = sorted(retrieved_tables)
         table_to_comp = build_db_components(db_path)
