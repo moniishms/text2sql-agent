@@ -1,0 +1,77 @@
+{
+    "experiment": "spider_1_rag_k8_r2",
+    "settings": {
+        "dataset": "spider",
+        "spider_sample_size": "1",
+        "spider_seed": "42",
+        "model_name": "qwen-coder",
+        "mode": "rag",
+        "pool": "39",
+        "k": "8",
+        "use_bfs": "True",
+        "use_fk_hints": "True",
+        "use_col_check": "True",
+        "max_retries": "2",
+        "db_path": "None"
+    },
+    "total_questions": 1,
+    "executed_successfully": 1,
+    "execution_rate": 100.0,
+    "correct_answers": 1,
+    "accuracy": 100.0,
+    "search_found_all_needed_tables": 1,
+    "average_tables_sent": 2.0,
+    "average_prompt_tokens": 255.0,
+    "average_prompt_chars": 978.0,
+    "failure_counts": {},
+    "difficulty_scores": {
+        "easy": {
+            "correct": 0,
+            "total": 0,
+            "accuracy": 0
+        },
+        "medium": {
+            "correct": 0,
+            "total": 0,
+            "accuracy": 0
+        },
+        "hard": {
+            "correct": 0,
+            "total": 0,
+            "accuracy": 0
+        }
+    },
+    "results": [
+        {
+            "id": 229,
+            "question": "Give the code of the airport with the least flights.",
+            "difficulty": "unknown",
+            "gold_sql": "SELECT T1.AirportCode FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode  =  T2.DestAirport OR T1.AirportCode  =  T2.SourceAirport GROUP BY T1.AirportCode ORDER BY count(*) LIMIT 1",
+            "retrieved_tables": [
+                "airports",
+                "airlines",
+                "flights"
+            ],
+            "expanded_tables": [
+                "airports",
+                "flights"
+            ],
+            "needed_tables": [
+                "airports",
+                "flights"
+            ],
+            "search_complete": true,
+            "generated_sql": "SELECT T1.AirportCode\nFROM airports AS T1\nJOIN flights AS T2 ON T1.AirportCode = T2.DestAirport\nGROUP BY T1.AirportCode\nORDER BY COUNT(T2.FlightNo) ASC\nLIMIT 1;",
+            "execution_success": true,
+            "result_correct": true,
+            "attempts": 1,
+            "generation_time_seconds": 1.009,
+            "prompt_tokens": 255,
+            "prompt_chars": 978,
+            "generated_rows": [],
+            "gold_rows": [],
+            "failure_type": null,
+            "error": null
+        }
+    ]
+}

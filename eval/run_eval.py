@@ -19,7 +19,7 @@ RESULTS_DIR = BASE_DIR / "results"
 
 SETTINGS = {
     "dataset": "spider", 
-    "spider_sample_size": 1,
+    "spider_sample_size": 200,
     "spider_seed": 42,
     "model_name": "qwen-coder",
     "mode": "rag",
@@ -206,13 +206,13 @@ def main():
     execution_rate = executed / total * 100 if total else 0
 
     avg_tables = (
-        average([len(r["expanded_tables"]) for r in results if r["expanded_tables"] is not None])
+        average([len(r["expanded_tables"]) for r in results if r.get("expanded_tables") is not None])
         if SETTINGS["mode"] == "rag"
         else (39.0 if SETTINGS["pool"] == "39" else 11.0)
     )
-    avg_tokens = average([r["prompt_tokens"] for r in results])
-    avg_chars = average([r["prompt_chars"] for r in results])
-    failure_counts = Counter(r["failure_type"] for r in results if r["failure_type"])
+    avg_tokens = average([r.get("prompt_tokens") for r in results])
+    avg_chars = average([r.get("prompt_chars") for r in results])
+    failure_counts = Counter(r.get("failure_type") for r in results if r.get("failure_type"))
 
     difficulty_scores = {}
     for level in ["easy", "medium", "hard"]:
