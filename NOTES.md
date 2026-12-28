@@ -342,4 +342,188 @@ Always-on FK hints in `generate_sql` caused the 3B model to **over-join** on sim
   - Prefix-free `1 / rank²` FK connected-component filtering (`build_db_components` + `filter_to_best_component`).
   - `sqlglot` fan-out join diagnostic (`diagnose_fanout_join`) to catch unused joins in `SUM()` queries (fixed `Q9`).
   - `last_good` execution fallback so failed repair passes never overwrite working SQL.
+# Week 4 — Day 6 Notes: Spider 200-Question Baseline Evaluation
 
+## Objective
+Run the first large-scale benchmark of the consolidated `text2sql-agent` pipeline (`rag`, `k=8`, BFS FK expansion, `use_fk_hints=True`, `use_col_check=True`, `max_retries=2`) using local `qwen-coder` (`Qwen2.5-Coder-3B-Instruct`, Q4_K_M) on a **200-question sample from Spider dev** (`seed=42`) to establish a locked baseline and categorize real failure modes before making any prompt/retry changes.
+
+---
+
+## Setup & Fixes Applied
+1. **Timing Sanity Check (10-question sample):**
+   * `Measure-Command { python -m eval.run_eval }` → **2 min 33.8 sec** (~15.4 s/query, cold start).
+   * Full 200-question run took **~10 minutes** once Ollama models were warm in memory.
+2. **Summary Aggregation Bug (`KeyError` on skipped reference queries):**
+   * Question 506 failed reference SQL validation (`Only SELECT queries are allowed.`), returning a shorter result dict without `expanded_tables`, `prompt_tokens`, or `prompt_chars`.
+   * Updated `eval/run_eval.py` in `main()` to use `.get(...)` for `expanded_tables`, `prompt_tokens`, `prompt_chars`, and `failure_type` so error rows don't crash summary generation.
+
+---
+
+## Baseline Results (`spider_200_rag_k8_r2`)
+
+* **Experiment file:** `results/spider_200_rag_k8_r2_results.json`
+* **Summary file:** `results/spider_200_rag_k8_r2_summary.txt`
+* **Average tables sent:** `4.02`
+* **Average prompt tokens:** `524.2` (`1932.3` chars)
+
+| Metric | Raw (out of 200) | Valid (out of 190*) |
+|---|---|---|
+| **Table Retrieval Recall (`search_complete`)** | 184 / 200 (92.00%) | — |
+| **Execution Success Rate** | 169 / 200 (84.50%) | **169 / 190 (88.95%)** |
+| **Exact Result Accuracy** | 113 / 200 (56.50%) | **113 / 190 (59.47%)** |
+
+*\*10 questions had `Reference SQL failed` (excluded from `failure_type` counts, leaving 190 valid questions: `113` correct + `54` wrong_result + `20` execution_error + `3` search_missed_table).*
+
+**Note on difficulty breakdown:** `Easy / Medium / Hard` all printed `0/0 (0%)` because `load_spider_dev` did not populate difficulty labels (`UNKNOWN`).
+
+---
+
+## Failure Analysis
+
+### Breakdown by Failure Type (190 valid queries)
+* **`wrong_result`:** **54** (70.1% of failures) — valid SQL, ran without errors, wrong output.
+* **`execution_error`:** **20** (26.0% of failures) — failed execution even after `max_retries=2`.
+* **`search_missed_table`:** **3** (3.9% of failures) — retrieval/FK expansion missed a required table.
+
+### Top Execution Errors (20 total)
+| Error | Count | Root Cause |
+|---|---|---|
+| `no such column: T1.MakeId` | 8 | Model hallucinated `MakeId` on `cars_data` (`car_1` DB) instead of joining on `Id = MakeId` |
+| `no such column: cars_data.MakeId` | 2 | Same `car_1` schema join-key hallucination |
+| `no such column: T3.MakeId` | 1 | Same `car_1` schema join-key hallucination |
+| Alias / wrong-table columns (`T3.student_enrolment_id`, `T2.Record_Company`, `T2.Manager_name`, `h.Number_products`, `T2.Money_Rank`, `T2.Name`) | 6 | Column exists on a different table/alias than written |
+| `misuse of aggregate function SUM()` | 1 | Invalid SQL aggregation syntax |
+
+**Total `car_1` `MakeId` errors:** **11 / 20 (55%)** of all execution errors.
+
+### Key Patterns in `wrong_result` (54 total)
+1. **Unnecessary / extra JOINs:** Joining extra tables that weren't needed and silently skewing aggregations/rows (e.g., Q812 joining `city` and summing `city.Population` instead of `country.Population`; Q395 joining `course_arrange` when counting teachers; Q513 doing an `INNER JOIN` on `Student_Enrolment_Courses`; Q922 joining `Treatments` without `DISTINCT` dog IDs).
+2. **Wrong aggregation / filter logic:** e.g., Q737 using `SUM(Percentage)` instead of `COUNT(*)`; Q769 missing `IsOfficial = 'T'`; Q49 using `MIN(weight)` instead of `ORDER BY age ASC LIMIT 1`; Q270 counting employees instead of ordering by `Number_products`.
+3. **Missing `DISTINCT` / wrong `GROUP BY`:** e.g., Q781, Q889, Q765.
+4. **SQLite string case sensitivity:** Exact `=` mismatches (e.g., `'Jetblue Airways'` in Q183).
+
+---
+
+## Key Takeaway & Day 7 Plan
+* **Do not touch RAG retrieval** for now — `search_missed_table` is only **3 / 190 (1.6%)**.
+* **Day 7 focus (highest ROI):**
+  1. **Tighter retry / column-check feedback:** When SQLite throws `no such column`, explicitly map the alias back to its table name and show the valid columns for each table in the query so the 3B model stops repeating `cars_data.MakeId` and alias mistakes.
+  2. **Anti-over-join rule in the generation prompt:** Explicitly instruct the model to only join tables that are strictly required to answer the question (targets both `execution_error` and `wrong_result`).
+  3. **Re-run the same 200-question Spider benchmark** to measure exact improvement over **113 / 190 (59.47%)**.
+
+# Week 4 — Day 7 Notes: Spider Retries Ablation (`r0` vs `r2`)
+
+## Objective
+Complete the **before-and-after retries ablation** on the exact same 200-question Spider dev sample (`seed=42`, `rag`, `k=8`, BFS FK expansion, `use_fk_hints=True`, `use_col_check=True`, local `qwen-coder` Q4_K_M) by running `max_retries=0` (`spider_200_rag_k8_r0`) and comparing it directly against the locked Day 6 baseline (`spider_200_rag_k8_r2`, `max_retries=2`).
+
+---
+
+## Setup
+* No changes were made to `agent/pipeline.py` so the comparison strictly isolates the effect of retries.
+* Temporarily set `"max_retries": 0` in `eval/run_eval.py`, producing:
+  * `results/spider_200_rag_k8_r0_results.json`
+  * `results/spider_200_rag_k8_r0_summary.txt`
+
+---
+
+## Before vs. After Retries (`r0` vs `r2`)
+
+| Metric | `r0` (No Retries) | `r2` (Up to 2 Retries) | Delta |
+|---|---|---|---|
+| **Raw Accuracy (out of 200)** | 107 / 200 (53.50%) | 113 / 200 (56.50%) | **+6 (+3.00%)** |
+| **Valid Accuracy (out of 190\*)** | 107 / 190 (**56.32%**) | 113 / 190 (**59.47%**) | **+6 (+3.16%)** |
+| **Raw Execution Rate (out of 200)** | 160 / 200 (80.00%) | 169 / 200 (84.50%) | **+9 (+4.50%)** |
+| **Valid Execution Rate (out of 190\*)** | 160 / 190 (**84.21%**) | 169 / 190 (**88.95%**) | **+9 (+4.74%)** |
+| **Execution Errors** | 28 | 20 | **-8 (-28.6%)** |
+| **Wrong Results** | 52 | 54 | +2 |
+| **Search Missed Table** | 3 | 3 | 0 |
+| **Table Retrieval Recall (`search_complete`)** | 184 / 200 (92.00%) | 184 / 200 (92.00%) | 0 |
+| **Average Tables Sent** | 4.02 | 4.02 | 0 |
+| **Average Prompt Tokens** | 388.6 | 524.2 | +135.6 (+34.9%) |
+| **Average Prompt Characters** | 1436.1 | 1932.3 | +496.2 |
+
+*\*Both runs had 10 `Reference SQL failed` rows excluded from `failure_type` counts, leaving 190 valid questions.*
+
+---
+
+## Key Takeaways
+1. **Retries reliably improved execution and accuracy:** Even with Spider's FK graph not yet wired up properly, the retry loop eliminated **28.6% of execution errors** (`28 → 20`) and recovered **+6 exact correct answers** (`+3.16%` valid accuracy).
+2. **Clear token-vs-accuracy trade-off:** The extra 2 retries added **+135.6 average prompt tokens (+34.9%)** per query to gain those +6 correct queries.
+3. **Why gains were capped (root causes found during Day 7 code review):**
+   * `fk_hints` in `answer_question()` used Chinook's static `graph` instead of Spider's `active_graph`.
+   * `generate_sql()` had `fk_hints=""` hardcoded instead of passing the computed `fk_hints`.
+   * `diagnose_column_error()` defaulted to Chinook's `graph` instead of receiving `g=active_graph`.
+
+---
+
+## Next Step (Day 8 Experiment: `spider_200_rag_k8_r2_v2`)
+Apply 4 surgical edits in `agent/pipeline.py` without changing retrieval:
+1. Pass `active_graph` to `get_fk_hints(expanded_tables, active_graph)`.
+2. Pass `fk_hints=fk_hints` into `generate_sql(...)`.
+3. Pass `g=active_graph` into `diagnose_column_error(...)`.
+4. Add **Rule 11** to `generate_sql()` prohibiting unnecessary `JOIN`s unless a column from that table is strictly required in `SELECT`, `WHERE`, `GROUP BY`, or `ORDER BY`.
+
+Re-run the same 200-question Spider sample with `"max_retries": 2` as `spider_200_rag_k8_r2_v2` to measure the jump over **113 / 190 (59.47%)**.
+
+# Week 4 — Day 8 Notes: Targeted Improvement Experiments (`r2_v2` & `r2_v3`)
+
+## Objective
+Test whether wiring Spider's real foreign-key graph (`active_graph`) into `fk_hints` and `diagnose_column_error()`, combined with an anti-over-join prompt rule (**Rule 11**), improves accuracy over the locked Day 6 baseline (`spider_200_rag_k8_r2`: **113 / 190 valid = 59.47%**) on the same 200-question Spider dev sample (`seed=42`, `rag`, `k=8`, `max_retries=2`, local `qwen-coder` Q4_K_M).
+
+---
+
+## Bugs Found in `agent/pipeline.py`
+1. `fk_hints = get_fk_hints(expanded_tables, graph)` used Chinook's static `graph` instead of Spider's `active_graph`.
+2. `generate_sql(question, schema_text, fk_hints="", model_name=model_name)` had `fk_hints=""` hardcoded, so initial generation never received FK hints.
+3. `diagnose_column_error(generated_sql, output["error"], expanded_tables, db_path)` omitted `g=active_graph`, so BFS FK-path hints never ran on Spider databases.
+
+---
+
+## Experiments Run
+* **`r2_v2` (Full fix):** Applied all 3 `active_graph` / `fk_hints` fixes **plus** Rule 11 (*"Only JOIN a table if a column from that table is strictly required in SELECT, WHERE, GROUP BY, or ORDER BY."*) in `generate_sql()`.
+* **`r2_v3` (Retry-only isolation):** Reverted `fk_hints=""` and removed Rule 11 from `generate_sql()`, keeping `active_graph` wired **only** into `get_fk_hints()` (used by `repair_sql()`) and `diagnose_column_error(..., g=active_graph)`.
+
+---
+
+## Full Week 4 Ablation Table (190 valid questions*)
+
+| Metric | `r0` (No Retries) | `r2` (Old Code + Retries) | `r2_v2` (FK Hints + Rule 11) | `r2_v3` (Retry-Only `active_graph`) |
+|---|---|---|---|---|
+| **Raw Accuracy (out of 200)** | 107 (53.50%) | **113 (56.50%)** | 101 (50.50%) | 110 (55.00%) |
+| **Valid Accuracy (out of 190\*)** | 107 (56.32%) | **113 (59.47%)** | 101 (53.16%) | 110 (57.89%) |
+| **Valid Execution Rate (out of 190\*)** | 160 (84.21%) | 169 (88.95%) | **173 (91.05%)** | 172 (90.53%) |
+| **Execution Errors** | 28 | 20 | **16** | 17 |
+| **Wrong Results** | **52** | 54 | 71 | 60 |
+| **Search Missed Table** | 3 | 3 | **2** | 3 |
+| **Table Retrieval Recall (`search_complete`)** | 184 / 200 (92.00%) | 184 / 200 (92.00%) | 184 / 200 (92.00%) | 184 / 200 (92.00%) |
+| **Avg Tables Sent** | 4.02 | 4.02 | 4.02 | 4.02 |
+| **Avg Prompt Tokens** | **388.6** | 524.2 | 679.8 | 530.6 |
+| **Avg Prompt Characters** | **1436.1** | 1932.3 | 2560.3 | 1958.7 |
+
+*\*All four runs had 10 `Reference SQL failed` rows excluded from `failure_type` counts, leaving 190 valid questions.*
+
+---
+
+## Regression Analysis (`r2` → `r2_v2`)
+* **Regressed:** 21 | **Gained:** 9 (net **-12**).
+* **Root cause:** Injecting `VALID JOIN CONDITIONS` into the initial `generate_sql()` prompt biased the 3B model into **using the printed FK edges unnecessarily**, turning clean single-table queries into over-joins—even with Rule 11 present:
+  * **Q564** (*"On average, when were the transcripts printed?"*): `r2` queried `Transcripts` alone; `v2` hallucinated a 5-table JOIN.
+  * **Q518** (*"How many departments offer any degree?"*): `r2` used `Degree_Programs` alone; `v2` joined `Student_Enrolment` and added a bogus `GROUP BY`.
+  * **Q617** (*"3 most highly rated episodes in the TV series table"*): `r2` queried `TV_series` alone; `v2` joined `TV_Channel` and selected columns from `T2`.
+  * **Q164** (*"How many cars has over 6 cylinders?"*): `r2` used `cars_data` alone; `v2` joined `car_names` on nonexistent `T1.MakeId`.
+  * **Q715** (*"population and life expectancies in Brazil?"*): `r2` queried `country`; `v2` joined `city` and pulled `city.Population`.
+  * **Q349** (*"type codes and descriptions for all template types?"*): `r2` queried `Ref_Template_Types` alone; `v2` joined `Templates`.
+
+---
+
+## Key Takeaways
+1. **Syntax vs. logic trade-off on a 3B model:** Fixing `active_graph` consistently cut execution errors (`28 → 20 → 17 → 16`) and pushed execution rate past **90–91%**, but injecting extra FK hints into `generate_sql()` (`r2_v2`) bloated prompt tokens by **+29.7%** (`524.2 → 679.8`) and drove `wrong_result` from **54 → 71**.
+2. **Isolation confirmed the cause (`r2_v3`):** Reverting `fk_hints` out of `generate_sql()` recovered **+9 correct queries** (`101 → 110`) and brought tokens back to **530.6**, while keeping execution errors low (**17**).
+3. **Locked headline number:** Keep **`r2` (`113 / 190 = 59.47%`)** as the headline benchmark and include the full 4-row ablation table in the README to show how automated evals caught a change that looked better on paper (higher execution rate) while actually regressing exact accuracy.
+
+---
+
+## Next Steps
+1. Commit `agent/pipeline.py`, `eval/run_eval.py`, and `results/`.
+2. Wrap the agent in **FastAPI** (`POST /query`, `GET /health`).
+3. Build a minimal **Streamlit** UI + **Docker** setup + README with the Week 4 ablation table.
