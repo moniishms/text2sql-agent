@@ -37,7 +37,7 @@ if SETTINGS["dataset"] == "spider":
         f"spider_{SETTINGS['spider_sample_size']}"
         f"_{SETTINGS['mode']}"
         f"_k{SETTINGS['k']}"
-        f"_r{SETTINGS['max_retries']}"
+        f"_r{SETTINGS['max_retries']}_v3"
     )
 else:
     SETTINGS["db_path"] = (

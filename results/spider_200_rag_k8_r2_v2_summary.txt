@@ -1,0 +1,14 @@
+TEXT-TO-SQL EVALUATION (spider_200_rag_k8_r2_v2)
+========================================
+Total Questions: 200
+Successfully Executed: 173 (86.50%)
+Correct Answers: 101 (50.50%)
+Search found all needed tables: 184/200
+Average tables sent: 4.02
+Average prompt tokens: 679.8
+Average prompt characters: 2560.3
+Failure types: {'wrong_result': 71, 'execution_error': 16, 'search_missed_table': 2}
+Easy:   0/0 (0%)
+Medium: 0/0 (0%)
+Hard:   0/0 (0%)
+========================================

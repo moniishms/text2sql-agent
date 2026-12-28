@@ -604,10 +604,11 @@ def answer_question(question, settings):
         else:
             expanded_tables = sorted(retrieved_tables)
         table_to_comp = build_db_components(db_path)
-        expanded_tables = filter_to_best_component(retrieved_tables, expanded_tables, table_to_comp)
+        expanded_tables = filter_to_best_component(retrieved_tables, 
+        expanded_tables, table_to_comp)
         schema_text = get_relevant_schema(expanded_tables, db_path)
 
-    fk_hints = get_fk_hints(expanded_tables, graph) if use_fk_hints else ""
+    fk_hints = get_fk_hints(expanded_tables, active_graph) if use_fk_hints else ""
 
     start_time = time.time()
     generated_sql, prompt_tokens, prompt_chars = generate_sql(
@@ -673,7 +674,7 @@ def answer_question(question, settings):
                     output["error"] = None
                 break
             diagnostic_hint = (
-                diagnose_column_error(generated_sql, output["error"], expanded_tables, db_path)
+                diagnose_column_error(generated_sql, output["error"], expanded_tables, db_path, g=active_graph)
                 if use_col_check
                 else ""
             )
